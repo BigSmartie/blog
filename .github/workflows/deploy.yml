@@ -50,7 +50,7 @@ jobs:
             exit 0
           fi
 
-          CHANGED="$(git diff --name-only HEAD~1 HEAD 2>/dev/null || echo 'backend/ front/blog/')"
+          CHANGED="$(git diff --name-only HEAD~1 HEAD 2>/dev/null || printf 'backend/\nfront/blog/\n')"
           if echo "$CHANGED" | grep -q '^backend/'; then
             echo "backend=true" >> "$GITHUB_OUTPUT"
           else
@@ -66,6 +66,7 @@ jobs:
     needs: detect-changes
     if: needs.detect-changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -82,7 +83,10 @@ jobs:
           CGO_ENABLED: "0"
           GOOS: linux
           GOARCH: amd64
-        run: go build -ldflags="-s -w" -o blog-backend-linux .
+        run: |
+          go build -ldflags="-s -w" -o blog-backend-linux .
+          gzip -6 -c blog-backend-linux > blog-backend-linux.gz
+          ls -lh blog-backend-linux blog-backend-linux.gz
 
       - name: Deploy backend to server
         env:
@@ -95,9 +99,11 @@ jobs:
           chmod 600 ~/.ssh/id_rsa
           ssh-keyscan -H "$SERVER_HOST" >> ~/.ssh/known_hosts
 
-          scp -o BatchMode=yes backend/blog-backend-linux "${SERVER_USER}@${SERVER_HOST}:/www/wwwroot/blogbackend/blog-backend.new"
-          ssh -o BatchMode=yes "${SERVER_USER}@${SERVER_HOST}" 'bash -s' <<'EOF'
+          SSH_OPTS="-o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=6"
+          scp $SSH_OPTS backend/blog-backend-linux.gz "${SERVER_USER}@${SERVER_HOST}:/www/wwwroot/blogbackend/blog-backend.new.gz"
+          ssh $SSH_OPTS "${SERVER_USER}@${SERVER_HOST}" 'bash -s' <<'EOF'
             set -euo pipefail
+            gunzip -f /www/wwwroot/blogbackend/blog-backend.new.gz
             chmod +x /www/wwwroot/blogbackend/blog-backend.new
             mv -f /www/wwwroot/blogbackend/blog-backend.new /www/wwwroot/blogbackend/blog-backend
             systemctl restart blog-backend
@@ -110,6 +116,7 @@ jobs:
     needs: detect-changes
     if: needs.detect-changes.outputs.frontend == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -143,6 +150,7 @@ jobs:
           ssh-keyscan -H "$SERVER_HOST" >> ~/.ssh/known_hosts
 
           rsync -avz --delete \
+            -e "ssh -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=6" \
             --exclude='.well-known' \
             --exclude='.user.ini' \
             --exclude='.htaccess' \
