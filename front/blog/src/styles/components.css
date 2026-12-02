@@ -1,0 +1,105 @@
+/* Reusable Atomic Components: Cards, Pills, Buttons, Badges */
+.k-card {
+  background: var(--c-card);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-card);
+  transition: border-color var(--dur) var(--ease-in-out),
+              box-shadow var(--dur) var(--ease-in-out),
+              background-color var(--dur) var(--ease-in-out);
+}
+
+.k-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: var(--r-full);
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid var(--c-border);
+  background: var(--c-card);
+  color: var(--c-text-2);
+  transition: transform var(--dur-fast) var(--ease-out),
+              background-color var(--dur-fast) var(--ease-in-out),
+              border-color var(--dur-fast) var(--ease-in-out),
+              color var(--dur-fast) var(--ease-in-out),
+              box-shadow var(--dur-fast) var(--ease-in-out);
+}
+
+.k-btn:hover {
+  border-color: var(--c-primary);
+  color: var(--c-primary);
+  background: var(--c-primary-soft);
+}
+
+.k-btn:active {
+  transform: scale(0.97);
+}
+
+.k-btn--primary {
+  background: var(--c-primary-grad);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 6px 16px -4px rgba(200, 100, 40, 0.35);
+}
+
+.k-btn--primary:hover {
+  color: #fff;
+  background: var(--c-primary-grad);
+  filter: brightness(1.06);
+  box-shadow: var(--shadow-hover);
+}
+
+.k-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: var(--r-full);
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--c-bg-soft);
+  color: var(--c-text-2);
+  transition: background-color var(--dur-fast), color var(--dur-fast);
+}
+
+.k-pill:hover {
+  background: var(--c-primary-soft);
+  color: var(--c-primary);
+}
+
+/* Shimmering Pinned / New Badge */
+.k-badge {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: var(--r-full);
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--c-primary-grad);
+  color: #fff;
+}
+
+.k-badge--sea {
+  background: var(--c-sea);
+}
+
+.k-badge::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 32px;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: skewX(-25deg) translateX(-160%);
+  animation: light-sweep 4s ease-in-out infinite;
+}

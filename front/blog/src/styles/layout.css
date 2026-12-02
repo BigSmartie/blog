@@ -1,0 +1,106 @@
+/* Koharu-inspired Two-Column Layout (Left Sticky Sider + Right Main Content) */
+.site-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.site-main-wrap {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  width: 100%;
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 28px 20px 56px;
+}
+
+.two-col-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.sider-column {
+  width: var(--sider-w);
+  flex-shrink: 0;
+  position: sticky;
+  top: 76px;
+  max-height: calc(100vh - 92px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.main-column {
+  flex: 1;
+  min-width: 0;
+  container-type: inline-size;
+  container-name: maincol;
+}
+
+.main-panel {
+  background: var(--c-card);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-card);
+  padding: 32px 36px;
+}
+
+/* Koharu-style Flanking Hairline Section Divider */
+.section-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 28px 0 20px;
+  color: var(--c-text-2);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  user-select: none;
+}
+
+.section-divider:first-child {
+  margin-top: 4px;
+}
+
+.section-divider::before,
+.section-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--c-border) 50%, var(--c-primary-ring));
+}
+
+.section-divider::after {
+  background: linear-gradient(270deg, transparent, var(--c-border) 50%, var(--c-primary-ring));
+}
+
+.section-divider__ornament {
+  color: var(--c-primary);
+  font-size: 13px;
+}
+
+@media (max-width: 1024px) {
+  .sider-column {
+    display: none;
+  }
+  .site-main-wrap {
+    padding: 20px 14px 44px;
+  }
+  .main-panel {
+    padding: 24px 20px;
+  }
+}
+
+@media (max-width: 640px) {
+  .site-main-wrap {
+    padding: 14px 10px 36px;
+  }
+  .main-panel {
+    padding: 18px 14px;
+    border-radius: var(--r-md);
+  }
+}

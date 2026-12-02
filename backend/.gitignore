@@ -1,0 +1,20 @@
+# 编译产物与构建缓存
+main
+main.exe
+*.exe
+blog-backend
+blog-backend-linux
+.gocache/
+*.log
+
+# 配置文件 (包含敏感信息，请复制 config.example.yaml 为 config.yaml 使用)
+config/config.yaml
+
+# 临时导出与上传目录
+uploads/
+dump.txt
+nodes_dump.json
+
+# IDE 配置文件
+.idea/
+.vscode/

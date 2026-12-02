@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.png" />
+    <link rel="alternate" type="application/rss+xml" title="BigSmartie Blog RSS" href="/rss.xml" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BigSmartie · 记录灵感、文章和一点长期主义</title>
+    <style>
+      #tide-loading {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: grid;
+        place-items: center;
+        background: #2f8f9d;
+        transition: transform 0.78s cubic-bezier(0.7, 0, 0.3, 1), opacity 0.4s ease;
+      }
+      #tide-loading.is-done {
+        transform: translateY(calc(100% + 70px));
+      }
+      .ld-avatar {
+        position: relative;
+        width: 84px;
+        height: 84px;
+      }
+      .ld-avatar img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid #fffdf8;
+      }
+      .ld-avatar::before,
+      .ld-avatar::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 253, 248, 0.65);
+        animation: ld-ring 1.8s ease-out infinite;
+      }
+      .ld-avatar::after {
+        animation-delay: 0.9s;
+      }
+      .ld-wave {
+        position: absolute;
+        bottom: 100%;
+        left: 0;
+        width: 100%;
+        height: 64px;
+        transform: scaleY(-1);
+      }
+      @keyframes ld-ring {
+        to {
+          transform: scale(2.15);
+          opacity: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="tide-loading" aria-hidden="true">
+      <svg class="ld-wave" viewBox="0 0 1440 70" preserveAspectRatio="none">
+        <path
+          d="M0 0h1440v38c-120 26-240 26-360 0s-240-26-360 0-240 26-360 0-240-26-360 0z"
+          fill="#2f8f9d"
+        />
+      </svg>
+      <div class="ld-avatar">
+        <img src="/favicon.png" alt="" />
+      </div>
+    </div>
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

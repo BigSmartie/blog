@@ -1,0 +1,131 @@
+/* Design Tokens: Warm Tide Sand (Light) + Moonlit Deep Sea (Dark) */
+@property --sky-top {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #78c4dc;
+}
+@property --sky-bottom {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #e4f4f6;
+}
+@property --sea {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #2f8f9d;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Core Surfaces (Sunlit White Sand) */
+  --c-bg: #faf6ec;
+  --c-bg-soft: #f2ead7;
+  --c-bg-elevated: #ffffff;
+  --c-card: #fffefa;
+  --c-card-translucent: rgba(255, 254, 250, 0.86);
+  --c-border: #e7dec6;
+  --c-border-soft: rgba(214, 198, 165, 0.55);
+
+  /* Typography */
+  --c-text: #2c2217;
+  --c-text-2: #6d5b45;
+  --c-text-3: #9e8a6f;
+
+  /* Brand Accent (Sunset Caramel) */
+  --c-primary: #c86428;
+  --c-primary-hover: #ab511b;
+  --c-primary-soft: rgba(200, 100, 40, 0.11);
+  --c-primary-ring: rgba(200, 100, 40, 0.24);
+  --c-primary-grad: linear-gradient(135deg, #d97736 0%, #c05820 100%);
+
+  /* Secondary Accent (Tide Sea Cyan) */
+  --c-sea: #2f8f9d;
+  --c-sea-soft: rgba(47, 143, 157, 0.12);
+  --c-sea-deep: #1d5864;
+  --c-foam: #fffdf8;
+  --c-danger: #c2410c;
+  --c-danger-soft: rgba(194, 65, 12, 0.1);
+
+  /* Code Block Surface */
+  --c-code-bg: #25211c;
+  --c-code-header: #1d1915;
+  --c-code-text: #ebe4d8;
+  --c-code-border: rgba(255, 245, 225, 0.09);
+
+  /* 4-Phase Tide LQIP Cover Gradients */
+  --grad-tide-0: linear-gradient(135deg, #f6bd9c 0%, #fde5c8 55%, #e8a788 100%);
+  --grad-tide-1: linear-gradient(135deg, #74c2da 0%, #cdeef2 55%, #4ba3b8 100%);
+  --grad-tide-2: linear-gradient(135deg, #ee8c58 0%, #f6ca7b 55%, #c96830 100%);
+  --grad-tide-3: linear-gradient(135deg, #2d4470 0%, #5874a0 55%, #2f7d8f 100%);
+
+  /* Radii & Shadows */
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-full: 999px;
+
+  --shadow-card: 0 6px 20px -6px rgba(44, 34, 23, 0.06);
+  --shadow-float: 0 12px 32px -8px rgba(44, 34, 23, 0.12);
+  --shadow-hover: 0 14px 28px -8px rgba(200, 100, 40, 0.2);
+
+  /* Layout Metrics (blog.cosine.ren proportions) */
+  --container: 1280px;
+  --sider-w: 268px;
+  --nav-h: 60px;
+  --gap: 20px;
+
+  /* Fonts */
+  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+               'HarmonyOS Sans SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', Consolas, monospace;
+
+  /* Motion Tokens */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.69, 0.39, 0, 1.21);
+  --ease-wave: cubic-bezier(0.55, 0.5, 0.45, 0.5);
+
+  --dur-fast: 0.2s;
+  --dur: 0.3s;
+  --dur-slow: 0.6s;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --c-bg: #101724;
+  --c-bg-soft: #1a2436;
+  --c-bg-elevated: #1e2a3f;
+  --c-card: #162030;
+  --c-card-translucent: rgba(22, 32, 48, 0.86);
+  --c-border: #26354d;
+  --c-border-soft: rgba(56, 78, 112, 0.45);
+
+  --c-text: #e8eef6;
+  --c-text-2: #9fb0c7;
+  --c-text-3: #687b96;
+
+  --c-primary: #eb8a4e;
+  --c-primary-hover: #f59f69;
+  --c-primary-soft: rgba(235, 138, 78, 0.15);
+  --c-primary-ring: rgba(235, 138, 78, 0.3);
+  --c-primary-grad: linear-gradient(135deg, #f09459 0%, #d46f35 100%);
+
+  --c-sea: #4bb3c4;
+  --c-sea-soft: rgba(75, 179, 196, 0.15);
+  --c-sea-deep: #0b121d;
+  --c-foam: rgba(232, 238, 246, 0.32);
+  --c-danger: #f87171;
+  --c-danger-soft: rgba(248, 113, 113, 0.14);
+
+  --c-code-bg: #0d131f;
+  --c-code-header: #090e18;
+  --c-code-text: #dbe4f0;
+  --c-code-border: rgba(148, 163, 184, 0.12);
+
+  --shadow-card: 0 8px 24px -6px rgba(2, 6, 16, 0.42);
+  --shadow-float: 0 16px 38px -8px rgba(2, 6, 16, 0.56);
+  --shadow-hover: 0 14px 30px -8px rgba(235, 138, 78, 0.22);
+}

@@ -1,0 +1,149 @@
+/* Centralized Keyframes, Reveal Directives & Reduced Motion Support */
+
+/* 1. Parallax Waves */
+@keyframes wave-move {
+  from { transform: translate3d(-90px, 0, 0); }
+  to   { transform: translate3d(85px, 0, 0); }
+}
+
+/* 2. Page & Element Entrance */
+@keyframes slide-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ch-in {
+  from { opacity: 0; transform: translateY(42px) rotate(8deg); }
+  to   { opacity: 1; transform: translateY(0) rotate(0); }
+}
+
+@keyframes ch-wave {
+  30% { transform: translateY(-10px) rotate(-4deg); }
+  60% { transform: translateY(3px); }
+}
+
+/* 3. Hero Sky & Sea Accents */
+@keyframes caret-blink {
+  50% { opacity: 0; }
+}
+
+@keyframes scroll-hint {
+  0%, 100% { transform: translateY(0); opacity: 0.45; }
+  50%      { transform: translateY(-10px); opacity: 1; }
+}
+
+@keyframes sun-glow {
+  to { box-shadow: 0 0 84px 28px rgba(255, 206, 112, 0.58); }
+}
+
+@keyframes twinkle {
+  50% { opacity: 0.2; scale: 0.65; }
+}
+
+@keyframes cloud-drift {
+  from { transform: translateX(-22vw); }
+  to   { transform: translateX(112vw); }
+}
+
+@keyframes bottle-bob {
+  from { rotate: -7deg; transform: translateY(-3px); }
+  to   { rotate: 7deg; transform: translateY(5px); }
+}
+
+/* 4. UI Micro-interactions */
+@keyframes light-sweep {
+  30%, 100% { transform: skewX(-25deg) translateX(360%); }
+}
+
+@keyframes orb-wave {
+  to { transform: translateX(-50%); }
+}
+
+@keyframes crab-walk {
+  from { left: 12%; }
+  to   { left: 82%; }
+}
+
+@keyframes crab-step {
+  50% { transform: translateY(-1.5px); }
+}
+
+@keyframes nudge-right {
+  50% { transform: translateX(3px); }
+}
+
+@keyframes flash-target {
+  from { background-color: var(--c-primary-soft); }
+  to   { background-color: transparent; }
+}
+
+@keyframes floating {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  15%      { transform: scale(1.22); }
+  30%      { transform: scale(1); }
+  45%      { transform: scale(1.14); }
+}
+
+/* Pause helper when offscreen */
+.is-paused,
+.is-paused * {
+  animation-play-state: paused !important;
+}
+
+/* Route Transition */
+.page-enter-active {
+  animation: slide-in 0.42s var(--ease-out) backwards;
+}
+.page-leave-active {
+  transition: opacity 0.16s var(--ease-in-out);
+}
+.page-leave-to {
+  opacity: 0;
+}
+
+/* v-reveal Directive */
+.reveal {
+  opacity: 0;
+  transition: opacity 0.55s var(--ease-out) var(--reveal-delay, 0ms),
+              transform 0.55s var(--ease-out) var(--reveal-delay, 0ms);
+}
+.reveal--up   { transform: translateY(24px); }
+.reveal--left { transform: translateX(-20px); }
+.reveal--zoom { transform: scale(0.94); }
+.reveal.is-revealed {
+  opacity: 1;
+  transform: none;
+}
+
+/* Magnetic directive transition */
+[data-magnetic] {
+  transition: translate 0.4s var(--ease-spring);
+}
+
+/* Theme Circle View Transition */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Respect System Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

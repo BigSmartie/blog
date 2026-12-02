@@ -1,0 +1,33 @@
+server:
+  port: "8080"
+  mode: "release" # debug | release | test
+  frontend_origin: "https://your-domain.com"
+
+database:
+  dsn: "db_user:db_password@tcp(127.0.0.1:3306)/myblog?charset=utf8mb4&parseTime=True&loc=Local"
+
+jwt:
+  secret: "change-me-to-a-long-random-secret"
+  expire_hours: 168
+
+gitee:
+  client_id: "your-gitee-oauth-client-id"
+  client_secret: "your-gitee-oauth-client-secret"
+  redirect_uri: "https://your-domain.com/oauth/callback"
+  admin_gitee_id: 0 # 管理员的 Gitee 数字用户 ID
+
+oss:
+  # 腾讯云对象存储 COS（用于文章图片上传与数据库备份归档）
+  bucket: "your-bucket-125xxxxxxxx"
+  region: "ap-shanghai"
+  secret_id: "your-cos-secret-id"
+  secret_key: "your-cos-secret-key"
+
+notify:
+  # 新评论提醒、每日健康巡检与 QQ 音乐 VIP 过期告警（SMTP 与 Webhook 可二选一或同时配置）
+  to_email: "your-receiver@example.com"
+  smtp_host: "smtp.gmail.com" # 或 smtp.qq.com
+  smtp_port: 465
+  smtp_user: "your-sender@example.com"
+  smtp_pass: "your-smtp-app-password-or-auth-code"
+  webhook_url: "" # 可选：飞书 / 钉钉 / 企业微信机器人 Webhook

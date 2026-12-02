@@ -1,0 +1,32 @@
+# Secrets & local configs
+SecretKey.xlsx
+*.xlsx
+.env
+.env.*
+!.env.example
+front/blog/public/WeChat QR Code.png
+*.pem
+*.key
+backend/config/config.yaml
+
+# Build outputs & caches
+backend/.gocache/
+backend/blog-backend
+backend/blog-backend-linux
+backend/*.exe
+backend/*.log
+front/blog/dist/
+front/blog/node_modules/
+
+# Temporary dumps & backups
+*.sql
+*.sql.gz
+backend/dump.txt
+backend/nodes_dump.json
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
