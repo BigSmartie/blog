@@ -66,7 +66,7 @@ jobs:
     needs: detect-changes
     if: needs.detect-changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -85,8 +85,7 @@ jobs:
           GOARCH: amd64
         run: |
           go build -ldflags="-s -w" -o blog-backend-linux .
-          gzip -6 -c blog-backend-linux > blog-backend-linux.gz
-          ls -lh blog-backend-linux blog-backend-linux.gz
+          ls -lh blog-backend-linux
 
       - name: Deploy backend to server
         env:
@@ -100,10 +99,16 @@ jobs:
           ssh-keyscan -H "$SERVER_HOST" >> ~/.ssh/known_hosts
 
           SSH_OPTS="-o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=6"
-          scp $SSH_OPTS backend/blog-backend-linux.gz "${SERVER_USER}@${SERVER_HOST}:/www/wwwroot/blogbackend/blog-backend.new.gz"
+          # Seed staging file from current binary so rsync only transfers changed blocks
+          ssh $SSH_OPTS "${SERVER_USER}@${SERVER_HOST}" \
+            "if [ -f /www/wwwroot/blogbackend/blog-backend ]; then cp -f /www/wwwroot/blogbackend/blog-backend /www/wwwroot/blogbackend/blog-backend.new; fi"
+
+          rsync -avz --no-whole-file --partial --inplace \
+            -e "ssh $SSH_OPTS" \
+            backend/blog-backend-linux "${SERVER_USER}@${SERVER_HOST}:/www/wwwroot/blogbackend/blog-backend.new"
+
           ssh $SSH_OPTS "${SERVER_USER}@${SERVER_HOST}" 'bash -s' <<'EOF'
             set -euo pipefail
-            gunzip -f /www/wwwroot/blogbackend/blog-backend.new.gz
             chmod +x /www/wwwroot/blogbackend/blog-backend.new
             mv -f /www/wwwroot/blogbackend/blog-backend.new /www/wwwroot/blogbackend/blog-backend
             systemctl restart blog-backend
