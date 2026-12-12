@@ -1,7 +1,7 @@
 import { computed, ref } from 'vue'
 import { getNavTree } from '@/api/node'
 
-const SPECIAL_SLUGS = new Set(['home', 'friends', 'about'])
+const SPECIAL_SLUGS = new Set(['home', 'friends', 'about', 'shelf'])
 
 const navTree = ref([])
 const loading = ref(false)

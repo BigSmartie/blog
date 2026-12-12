@@ -9,7 +9,8 @@
 
       <!-- Desktop Primary Navigation -->
       <nav class="nav-links desktop-only" aria-label="主导航">
-        <router-link to="/" class="nav-link" exact-active-class="is-active">文章</router-link>
+        <router-link to="/" class="nav-link" exact-active-class="is-active">主页</router-link>
+        <router-link to="/posts" class="nav-link" active-class="is-active">文章</router-link>
         <router-link to="/categories" class="nav-link" active-class="is-active">专栏</router-link>
         <router-link to="/archives" class="nav-link" active-class="is-active">归档</router-link>
         <router-link to="/n/friends" class="nav-link" active-class="is-active">友链</router-link>
@@ -126,7 +127,8 @@
           </div>
 
           <nav class="drawer-nav" aria-label="移动端导航">
-            <router-link to="/" exact-active-class="is-active" @click="drawerOpen = false">文章</router-link>
+            <router-link to="/" exact-active-class="is-active" @click="drawerOpen = false">主页</router-link>
+            <router-link to="/posts" active-class="is-active" @click="drawerOpen = false">文章</router-link>
             <router-link to="/categories" active-class="is-active" @click="drawerOpen = false">专栏</router-link>
             <router-link to="/archives" active-class="is-active" @click="drawerOpen = false">归档</router-link>
             <router-link to="/n/friends" active-class="is-active" @click="drawerOpen = false">友链</router-link>

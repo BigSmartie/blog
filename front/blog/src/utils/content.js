@@ -109,7 +109,7 @@ export function formatMonthDay(value) {
 export function countArticles(node) {
   if (!node) return 0
   const selfCount =
-    node.type === 1 && !['home', 'friends', 'about'].includes(node.slug) ? 1 : 0
+    node.type === 1 && !['home', 'friends', 'about', 'shelf'].includes(node.slug) ? 1 : 0
   const childCount = Array.isArray(node.children)
     ? node.children.reduce((sum, child) => sum + countArticles(child), 0)
     : 0
@@ -119,7 +119,7 @@ export function countArticles(node) {
 export function flattenArticles(nodes = [], parentTitle = '') {
   const articles = []
   nodes.forEach((node) => {
-    if (node.type === 1 && !['home', 'friends', 'about'].includes(node.slug)) {
+    if (node.type === 1 && !['home', 'friends', 'about', 'shelf'].includes(node.slug)) {
       articles.push({
         ...node,
         parent_title: parentTitle,

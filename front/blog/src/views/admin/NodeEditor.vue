@@ -346,7 +346,7 @@ const handleSave = async () => {
     const res = await upsertNode({ ...form.value })
     await loadNavTree(true)
     proxy?.$toast?.add('保存成功', 'success')
-    router.push(res.slug === 'home' ? '/' : `/n/${res.slug}`)
+    router.push(res.slug === 'home' || res.slug === 'shelf' ? '/' : `/n/${res.slug}`)
   } catch (error) {
     console.error(error)
     proxy?.$toast?.add('保存失败', 'error')
@@ -383,6 +383,24 @@ onMounted(async () => {
     } catch {
       proxy?.$toast?.add('加载文章失败', 'error')
     }
+  } else if (route.query.preset === 'shelf') {
+    form.value.title = '书影音与摘录'
+    form.value.slug = 'shelf'
+    form.value.is_commentable = false
+    form.value.content = [
+      '## 书',
+      '- 数据密集型应用系统设计 | Martin Kleppmann | 重读 | 每隔一段时间翻开，对分布式一致性与存储引擎都会有新理解。',
+      '- 瓦尔登湖 | 亨利·戴维·梭罗 | 在读 | 在快节奏的工程迭代里，留一点安静观察生活的余地。',
+      '',
+      '## 影',
+      '- 完美的日子 | 维姆·文德斯 · 2023 | 已看 | 把日常琐碎拍出光线与秩序感，静水深流。',
+      '- 葬送的芙莉莲 | 斋藤圭一郎 | 常驻 | 关于时间、告别与慢慢理解他人的温柔公路片。',
+      '',
+      '## 摘录',
+      '> 所谓长期主义，并不是宏大的宣言，而是在没有人催促的时候，依然愿意把一件小事打磨干净。 —— 读书随记',
+      '> Simplicity is prerequisite for reliability. —— Edsger W. Dijkstra',
+      '> 慢下来并非停滞，而是让注意力回到真正值得被记住的细节上。 —— 案头摘录',
+    ].join('\n')
   }
 
   window.addEventListener('keydown', handleKeydown)

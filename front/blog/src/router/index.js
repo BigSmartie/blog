@@ -9,6 +9,17 @@ const routes = [
         path: '',
         name: 'Home',
         component: () => import('@/views/home/Home.vue'),
+        beforeEnter: (to) => {
+          if (to.query.category) {
+            return { path: '/posts', query: to.query }
+          }
+          return true
+        },
+      },
+      {
+        path: 'posts',
+        name: 'Posts',
+        component: () => import('@/views/node/PostList.vue'),
       },
       {
         path: 'n/:slug',
