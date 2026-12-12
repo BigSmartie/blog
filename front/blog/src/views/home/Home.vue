@@ -444,13 +444,13 @@ onMounted(async () => {
   padding: 32px 36px 34px;
   border-radius: var(--r-lg);
   border: 1px solid var(--c-border);
-  background: color-mix(in srgb, var(--p-1) 34%, transparent);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: color-mix(in srgb, var(--p-1) 44%, transparent);
+  backdrop-filter: blur(12px) saturate(118%);
+  -webkit-backdrop-filter: blur(12px) saturate(118%);
 }
 
 :global([data-theme='dark']) .foyer-hero {
-  background: color-mix(in srgb, var(--p-4) 40%, transparent);
+  background: color-mix(in srgb, var(--p-4) 66%, transparent);
 }
 
 .foyer-quote-mark {

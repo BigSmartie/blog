@@ -45,6 +45,7 @@ precision highp float;
 
 varying vec2 vUv;
 uniform vec2 uResolution;
+uniform vec2 uMouse;
 uniform float uTime;
 uniform float uDark;
 uniform vec3 uC1;
@@ -52,7 +53,6 @@ uniform vec3 uC2;
 uniform vec3 uC3;
 uniform vec3 uC4;
 
-// Smooth 2D value noise for organic liquid wave warping
 float hash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
   p += dot(p, p + 45.32);
@@ -76,8 +76,8 @@ float fbm(vec2 p) {
   mat2 rot = mat2(0.80, -0.60, 0.60, 0.80);
   for (int i = 0; i < 4; i++) {
     v += amp * noise(p);
-    p = rot * p * 1.92 + vec2(1.7, 9.2);
-    amp *= 0.48;
+    p = rot * p * 1.94 + vec2(1.7, 9.2);
+    amp *= 0.49;
   }
   return v;
 }
@@ -85,62 +85,88 @@ float fbm(vec2 p) {
 void main() {
   vec2 aspect = vec2(uResolution.x / max(uResolution.y, 1.0), 1.0);
   vec2 p = (vUv - 0.5) * aspect;
-  float t = uTime * 0.22;
 
-  // Domain-warped organic liquid flow field
+  // Subtle silk parallax bend following cursor smoothly
+  vec2 mouseShift = (uMouse - 0.5) * 0.14;
+  p += mouseShift * (0.6 - length(p) * 0.3);
+
+  float t = uTime * 0.42;
+
+  // 2-stage fluid domain warp for organic silk-curtain flow
   vec2 q = vec2(
-    fbm(p * 1.35 + vec2(t * 0.45, -t * 0.28)),
-    fbm(p * 1.35 + vec2(-t * 0.32 + 4.2, t * 0.42 + 1.8))
+    fbm(p * 1.25 + vec2(t * 0.48, -t * 0.30)),
+    fbm(p * 1.25 + vec2(-t * 0.34 + 3.8, t * 0.44 + 1.4))
   );
 
   vec2 r = vec2(
-    fbm(p * 1.65 + 1.75 * q + vec2(1.4 + t * 0.25, 6.1 - t * 0.2)),
-    fbm(p * 1.65 + 1.75 * q + vec2(7.3 - t * 0.22, 2.5 + t * 0.3))
+    fbm(p * 1.55 + 2.15 * q + vec2(1.6 + t * 0.32, 5.4 - t * 0.24)),
+    fbm(p * 1.55 + 2.15 * q + vec2(6.8 - t * 0.28, 2.2 + t * 0.36))
   );
 
-  // Flowing water-ripple wave trains (radial + diagonal silk swells)
-  vec2 wPos = p + (r - 0.5) * 0.52;
-  float radialDist = length(wPos - vec2(-0.32 * aspect.x, 0.16));
-  float ripple1 = sin(radialDist * 5.8 - t * 2.1 + q.x * 2.4) * 0.5 + 0.5;
+  vec2 flow = p + (r - 0.5) * 0.68;
 
-  float diagCoord = dot(wPos, normalize(vec2(0.82, -0.58)));
-  float ripple2 = sin(diagCoord * 4.6 + t * 1.65 + r.y * 2.8) * 0.5 + 0.5;
+  // Cinematic Curtain-of-Light Folds (pleated flowing silk ribbons)
+  float axisA = dot(flow, normalize(vec2(0.86, -0.50)));
+  float axisB = dot(flow, normalize(vec2(0.42, 0.90)));
 
-  float ripple3 = sin(length(wPos - vec2(0.45 * aspect.x, -0.28)) * 4.2 - t * 1.45) * 0.5 + 0.5;
+  // Soft undulating silk waves
+  float waveA = sin(axisA * 5.2 - t * 1.55 + q.x * 3.4) * 0.5 + 0.5;
+  float waveB = sin(axisB * 4.1 + t * 1.20 + r.y * 3.6) * 0.5 + 0.5;
+  float ripple = sin(length(flow - vec2(-0.28 * aspect.x, 0.18)) * 6.0 - t * 1.85) * 0.5 + 0.5;
 
-  // Combine directional Quiet Luxury diagonal wash with flowing silk ripples
-  float diagGrad = clamp(vUv.x * 0.62 + (1.0 - vUv.y) * 0.38, 0.0, 1.0);
-  float swell = ripple1 * 0.40 + ripple2 * 0.38 + ripple3 * 0.22;
-  float field = clamp(diagGrad * 0.52 + swell * 0.48 + (r.x - 0.5) * 0.22, 0.0, 1.0);
+  // Focused luminous curtain ribbons (caustic-like silk creases)
+  float curtain1 = pow(clamp(1.0 - abs(sin(axisA * 2.85 - t * 0.85 + r.x * 2.9)), 0.0, 1.0), 2.3);
+  float curtain2 = pow(clamp(1.0 - abs(sin(axisA * 4.40 + t * 0.62 - q.y * 3.1 + 1.3)), 0.0, 1.0), 2.8);
+  float lightVeil = clamp(curtain1 * 0.68 + curtain2 * 0.46, 0.0, 1.0);
 
-  // Light Mode: luminous silk ripples across uC1 -> uC2 -> soft uC3 (keeps vellum contrast airy & rich)
-  vec3 lightCrest = mix(uC1, vec3(1.0), 0.14);
-  vec3 lightMid   = uC2;
-  vec3 lightTrough = mix(uC2, uC3, 0.68);
-  vec3 lightDeep   = mix(uC3, uC4, 0.26);
+  // Sculptural diagonal gradient backbone (faithful to Quiet Luxury card depth)
+  float diag = clamp(vUv.x * 0.56 + (1.0 - vUv.y) * 0.44, 0.0, 1.0);
+  float silkField = clamp(
+    diag * 0.42 +
+    (waveA * 0.42 + waveB * 0.34 + ripple * 0.24) * 0.58 +
+    (r.x - 0.5) * 0.28,
+    0.0,
+    1.0
+  );
 
-  vec3 colLight = mix(lightCrest, lightMid, smoothstep(0.08, 0.46, field));
-  colLight = mix(colLight, lightTrough, smoothstep(0.42, 0.78, field));
-  colLight = mix(colLight, lightDeep, smoothstep(0.74, 1.0, field));
-  // Subtle iridescent crest shimmer along wave ridges
-  float ridge = smoothstep(0.66, 0.96, ripple1 * 0.55 + ripple2 * 0.45);
-  colLight = mix(colLight, lightCrest, ridge * 0.32);
+  // LIGHT MODE: Dramatic sunlit silk curtains sweeping across full 4-stop range
+  vec3 lGlow   = mix(uC1, vec3(1.0), 0.26);
+  vec3 lLight  = uC1;
+  vec3 lMist   = uC2;
+  vec3 lCore   = uC3;
+  vec3 lShadow = mix(uC3, uC4, 0.58);
 
-  // Dark Mode: nocturnal velvety liquid ripples across uC4 -> uC3 -> subtle uC2 moonlight crests
-  vec3 darkDeep   = mix(uC4, vec3(0.02), 0.35);
-  vec3 darkMid    = uC4;
-  vec3 darkSwell  = mix(uC4, uC3, 0.82);
-  vec3 darkCrest  = mix(uC3, uC2, 0.42);
+  vec3 colLight = mix(lLight, lMist, smoothstep(0.06, 0.42, silkField));
+  colLight = mix(colLight, lCore, smoothstep(0.36, 0.72, silkField));
+  colLight = mix(colLight, lShadow, smoothstep(0.68, 1.0, silkField));
 
-  vec3 colDark = mix(darkCrest, darkSwell, smoothstep(0.08, 0.45, field));
-  colDark = mix(colDark, darkMid, smoothstep(0.42, 0.78, field));
-  colDark = mix(colDark, darkDeep, smoothstep(0.76, 1.0, field));
-  colDark = mix(colDark, mix(uC2, uC1, 0.22), ridge * 0.18);
+  // Add flowing cinematic curtain sheen & soft specular highlights
+  colLight = mix(colLight, lGlow, lightVeil * 0.54);
+  colLight = mix(colLight, lShadow, pow(1.0 - waveA, 3.0) * 0.18);
+
+  // DARK MODE: Deep cinema aurora-velvet curtains glowing in the dark
+  vec3 dAbyss  = mix(uC4, vec3(0.01), 0.46);
+  vec3 dDeep   = uC4;
+  vec3 dCore   = uC3;
+  vec3 dMist   = mix(uC3, uC2, 0.62);
+  vec3 dBeam   = mix(uC2, uC1, 0.45);
+
+  vec3 colDark = mix(dMist, dCore, smoothstep(0.08, 0.42, silkField));
+  colDark = mix(colDark, dDeep, smoothstep(0.38, 0.74, silkField));
+  colDark = mix(colDark, dAbyss, smoothstep(0.72, 1.0, silkField));
+
+  // Luminous flowing light curtains cutting through the nocturnal velvet
+  colDark = mix(colDark, dBeam, lightVeil * 0.48);
+  colDark += dBeam * pow(lightVeil, 3.2) * 0.16;
 
   vec3 color = mix(colLight, colDark, uDark);
 
-  // Ultra-fine analog film grain to eliminate 8-bit gradient banding
-  float grain = (hash(gl_FragCoord.xy + fract(uTime * 0.3)) - 0.5) * 0.026;
+  // Cinematic subtle vignette to frame the light curtains
+  float vig = smoothstep(1.32, 0.28, length((vUv - 0.5) * vec2(1.15, 1.0)));
+  color *= mix(0.93, 1.02, vig);
+
+  // Fine analog film grain (prevents banding, adds cinema texture)
+  float grain = (hash(gl_FragCoord.xy + fract(uTime * 0.4)) - 0.5) * 0.028;
   color = clamp(color + grain, 0.0, 1.0);
 
   gl_FragColor = vec4(color, 1.0);
@@ -150,12 +176,13 @@ void main() {
 let gl = null
 let program = null
 let rafId = null
-let resizeObserver = null
+let cleanupListeners = null
 let startTime = 0
 let reducedMotion = false
 
 const current = getTargetStops()
 let target = getTargetStops()
+const mouse = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 }
 
 function compileShader(context, type, source) {
   const shader = context.createShader(type)
@@ -216,6 +243,7 @@ function initWebGL() {
   gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0)
 
   const uRes = gl.getUniformLocation(program, 'uResolution')
+  const uMouse = gl.getUniformLocation(program, 'uMouse')
   const uTime = gl.getUniformLocation(program, 'uTime')
   const uDark = gl.getUniformLocation(program, 'uDark')
   const uC1 = gl.getUniformLocation(program, 'uC1')
@@ -225,8 +253,7 @@ function initWebGL() {
 
   const resize = () => {
     if (!canvas || !gl) return
-    // Smooth fluid gradients need only 0.65x resolution for silky zero-jank 60fps
-    const scale = Math.min(window.devicePixelRatio || 1, 1.5) * 0.55
+    const scale = Math.min(window.devicePixelRatio || 1, 1.5) * 0.6
     const w = Math.max(1, Math.floor(window.innerWidth * scale))
     const h = Math.max(1, Math.floor(window.innerHeight * scale))
     if (canvas.width !== w || canvas.height !== h) {
@@ -236,9 +263,18 @@ function initWebGL() {
     }
   }
 
+  const onPointerMove = (e) => {
+    mouse.tx = e.clientX / Math.max(window.innerWidth, 1)
+    mouse.ty = 1 - e.clientY / Math.max(window.innerHeight, 1)
+  }
+
   resize()
   window.addEventListener('resize', resize, { passive: true })
-  resizeObserver = () => window.removeEventListener('resize', resize)
+  window.addEventListener('pointermove', onPointerMove, { passive: true })
+  cleanupListeners = () => {
+    window.removeEventListener('resize', resize)
+    window.removeEventListener('pointermove', onPointerMove)
+  }
 
   startTime = performance.now()
   let lastFrame = startTime
@@ -253,7 +289,6 @@ function initWebGL() {
     const dt = Math.min(0.05, (now - lastFrame) / 1000)
     lastFrame = now
 
-    // Silky ~1.1s crossfade when palette or light/dark theme changes
     const smooth = 1 - Math.exp(-dt * 3.8)
     lerpVec3(current.c1, target.c1, smooth)
     lerpVec3(current.c2, target.c2, smooth)
@@ -261,9 +296,14 @@ function initWebGL() {
     lerpVec3(current.c4, target.c4, smooth)
     current.dark += (target.dark - current.dark) * smooth
 
-    const elapsed = reducedMotion ? 1.5 : (now - startTime) / 1000
+    const mSmooth = 1 - Math.exp(-dt * 2.2)
+    mouse.x += (mouse.tx - mouse.x) * mSmooth
+    mouse.y += (mouse.ty - mouse.y) * mSmooth
+
+    const elapsed = reducedMotion ? 1.8 : (now - startTime) / 1000
 
     gl.uniform2f(uRes, canvas.width, canvas.height)
+    gl.uniform2f(uMouse, mouse.x, mouse.y)
     gl.uniform1f(uTime, elapsed)
     gl.uniform1f(uDark, current.dark)
     gl.uniform3fv(uC1, current.c1)
@@ -293,7 +333,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   if (rafId) cancelAnimationFrame(rafId)
-  if (resizeObserver) resizeObserver()
+  if (cleanupListeners) cleanupListeners()
   if (gl && program) {
     gl.deleteProgram(program)
   }

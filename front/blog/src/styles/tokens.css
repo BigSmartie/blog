@@ -104,7 +104,7 @@
 
   --c-bg: var(--p-1);
   --c-surface: color-mix(in srgb, var(--p-1) 84%, #ffffff 16%);
-  --c-sheet: color-mix(in srgb, var(--p-1) 74%, transparent);
+  --c-sheet: color-mix(in srgb, var(--p-1) 70%, transparent);
   --c-sheet-strong: color-mix(in srgb, var(--p-1) 86%, #ffffff 14%);
   --c-bg-soft: color-mix(in srgb, var(--p-2) 34%, var(--p-1));
   --c-bg-hover: color-mix(in srgb, var(--p-4) 5%, transparent);
@@ -162,7 +162,7 @@
 
   --c-bg: color-mix(in srgb, var(--p-4) 86%, #070707);
   --c-surface: color-mix(in srgb, var(--p-4) 80%, var(--p-3) 12%);
-  --c-sheet: color-mix(in srgb, var(--p-4) 68%, transparent);
+  --c-sheet: color-mix(in srgb, var(--p-4) 62%, transparent);
   --c-sheet-strong: color-mix(in srgb, var(--p-4) 86%, #090909);
   --c-bg-soft: color-mix(in srgb, var(--p-3) 22%, var(--p-4));
   --c-bg-hover: color-mix(in srgb, var(--p-1) 6%, transparent);
