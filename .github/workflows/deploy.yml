@@ -1,4 +1,4 @@
-name: Deploy Blog to Lighthouse
+name: Deploy Blog
 
 on:
   push:
@@ -90,15 +90,16 @@ jobs:
       - name: Deploy backend to server
         env:
           SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_PORT: ${{ secrets.SERVER_PORT || '40727' }}
           SERVER_USER: ${{ secrets.SERVER_USER }}
           SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
         run: |
           mkdir -p ~/.ssh
           printf '%s\n' "$SERVER_SSH_KEY" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
-          ssh-keyscan -H "$SERVER_HOST" >> ~/.ssh/known_hosts
+          ssh-keyscan -p "$SERVER_PORT" -H "$SERVER_HOST" >> ~/.ssh/known_hosts
 
-          SSH_OPTS="-o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=6"
+          SSH_OPTS="-p $SERVER_PORT -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=6"
           # Seed staging file from current binary so rsync only transfers changed blocks
           ssh $SSH_OPTS "${SERVER_USER}@${SERVER_HOST}" \
             "if [ -f /www/wwwroot/blogbackend/blog-backend ]; then cp -f /www/wwwroot/blogbackend/blog-backend /www/wwwroot/blogbackend/blog-backend.new; fi"
@@ -146,16 +147,17 @@ jobs:
       - name: Sync dist to server
         env:
           SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_PORT: ${{ secrets.SERVER_PORT || '40727' }}
           SERVER_USER: ${{ secrets.SERVER_USER }}
           SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
         run: |
           mkdir -p ~/.ssh
           printf '%s\n' "$SERVER_SSH_KEY" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
-          ssh-keyscan -H "$SERVER_HOST" >> ~/.ssh/known_hosts
+          ssh-keyscan -p "$SERVER_PORT" -H "$SERVER_HOST" >> ~/.ssh/known_hosts
 
           rsync -avz --delete \
-            -e "ssh -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=6" \
+            -e "ssh -p $SERVER_PORT -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=6" \
             --exclude='.well-known' \
             --exclude='.user.ini' \
             --exclude='.htaccess' \
