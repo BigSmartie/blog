@@ -1,66 +1,57 @@
 <template>
   <div class="flinks-wrap">
-    <div class="flinks-hd">
-      <div>
-        <h3>🌊 友链海岸线</h3>
-        <p>海内存知己，天涯若比邻</p>
-      </div>
-
-      <div class="flinks-hd__actions">
-        <button
-          v-if="links.length > 1"
-          type="button"
-          class="k-btn"
-          :disabled="spinning"
-          @click="randomVisit"
-        >
-          🎲 随机拜访
+    <div class="section-label">
+      <span class="section-label__title">DIRECTORY · 友情链接</span>
+      <div class="flinks-actions">
+        <button v-if="links.length > 1" type="button" class="action-text" @click="randomVisit">
+          随机拜访
         </button>
-        <button v-if="userStore.isGod" type="button" class="k-btn k-btn--primary" @click="openAdd">
-          ＋ 新增友链
+        <button v-if="userStore.isGod" type="button" class="action-text action-text--accent" @click="openAdd">
+          新增友链
         </button>
       </div>
     </div>
 
     <div v-if="links.length" class="flinks-grid">
       <a
-        v-for="(link, idx) in links"
+        v-for="link in links"
         :key="link.id"
-        v-reveal:zoom="idx * 50"
         :href="link.url"
         target="_blank"
         rel="noopener noreferrer"
         class="flink-card"
-        :class="{ 'is-roulette': highlightIndex === idx }"
       >
-        <div class="flink-avatar" :style="avatarBg(link)">
+        <div class="flink-avatar">
           <img
             v-if="link.avatar && !brokenAvatars[link.id]"
             :src="link.avatar"
             :alt="link.name"
             @error="brokenAvatars[link.id] = true"
           />
-          <span v-else>{{ link.name?.slice(0, 1) || '✦' }}</span>
+          <span v-else>{{ link.name?.slice(0, 1) || '·' }}</span>
         </div>
 
         <div class="flink-info">
-          <strong class="flink-name">{{ link.name }}</strong>
-          <p class="flink-desc">{{ link.desc || '这位朋友还没有留下站点签名～' }}</p>
+          <div class="flink-name-row">
+            <strong class="flink-name">{{ link.name }}</strong>
+            <span class="flink-arrow">↗</span>
+          </div>
+          <p class="flink-desc">{{ link.desc || '暂无简介' }}</p>
         </div>
 
         <div v-if="userStore.isGod" class="flink-admin" @click.prevent.stop>
-          <button type="button" title="编辑" @click="openEdit(link)">✎</button>
-          <button type="button" title="删除" @click="handleDel(link.id)">×</button>
+          <button type="button" title="编辑" @click="openEdit(link)">编辑</button>
+          <button type="button" title="删除" @click="handleDel(link.id)">删除</button>
         </div>
       </a>
     </div>
 
-    <p v-else class="flinks-empty">还没有添加友链，欢迎在下方评论区交换友链 🐚</p>
+    <p v-else class="flinks-empty">暂未添加友链，欢迎在下方评论区留言交换。</p>
 
     <BaseModal v-model:visible="showModal" :title="form.id ? '编辑友链' : '新增友链'">
       <div class="f-field">
         <label>站点名称 *</label>
-        <input v-model="form.name" class="f-input" placeholder="例如：余弦の博客" />
+        <input v-model="form.name" class="f-input" placeholder="站点名称" />
       </div>
       <div class="f-field">
         <label>站点地址 URL *</label>
@@ -80,8 +71,8 @@
       </div>
 
       <template #footer>
-        <button type="button" class="k-btn" @click="showModal = false">取消</button>
-        <button type="button" class="k-btn k-btn--primary" @click="handleSave">保存</button>
+        <button type="button" class="btn btn--sm" @click="showModal = false">取消</button>
+        <button type="button" class="btn btn--primary btn--sm" @click="handleSave">保存</button>
       </template>
     </BaseModal>
   </div>
@@ -92,7 +83,6 @@ import { getCurrentInstance, onMounted, reactive, ref } from 'vue'
 import { createLink, deleteLink, getLinks } from '@/api/link'
 import { useUserStore } from '@/store/user'
 import BaseModal from '@/components/ui/BaseModal.vue'
-import { hashToIndex } from '@/utils/content'
 
 const { proxy } = getCurrentInstance()
 const userStore = useUserStore()
@@ -100,8 +90,6 @@ const userStore = useUserStore()
 const links = ref([])
 const brokenAvatars = reactive({})
 const showModal = ref(false)
-const spinning = ref(false)
-const highlightIndex = ref(-1)
 
 const form = ref({
   id: 0,
@@ -118,11 +106,6 @@ async function load() {
   } catch (err) {
     console.error(err)
   }
-}
-
-function avatarBg(link) {
-  const idx = hashToIndex(link.name || '', 4)
-  return { background: `var(--grad-tide-${idx})` }
 }
 
 function openAdd() {
@@ -142,7 +125,7 @@ async function handleSave() {
   }
   try {
     await createLink({ ...form.value })
-    proxy?.$toast?.add(form.value.id ? '友链已更新' : '友链添加成功', 'success')
+    proxy?.$toast?.add(form.value.id ? '友链已更新' : '友链已添加', 'success')
     showModal.value = false
     await load()
   } catch {
@@ -162,27 +145,11 @@ async function handleDel(id) {
 }
 
 function randomVisit() {
-  if (!links.value.length || spinning.value) return
-  spinning.value = true
-  const target = Math.floor(Math.random() * links.value.length)
-  const totalSteps = links.value.length * 2 + target
-  let step = 0
-
-  const tick = () => {
-    highlightIndex.value = step % links.value.length
-    if (step >= totalSteps) {
-      spinning.value = false
-      const chosen = links.value[target]
-      window.setTimeout(() => {
-        window.open(chosen.url, '_blank', 'noopener,noreferrer')
-        highlightIndex.value = -1
-      }, 360)
-      return
-    }
-    step++
-    window.setTimeout(tick, 70 + step * 10)
+  if (!links.value.length) return
+  const chosen = links.value[Math.floor(Math.random() * links.value.length)]
+  if (chosen?.url) {
+    window.open(chosen.url, '_blank', 'noopener,noreferrer')
   }
-  tick()
 }
 
 onMounted(load)
@@ -190,69 +157,65 @@ onMounted(load)
 
 <style scoped>
 .flinks-wrap {
-  margin-top: 28px;
-  padding-top: 24px;
-  border-top: 1px dashed var(--c-border);
+  margin-top: 36px;
 }
 
-.flinks-hd {
+.flinks-actions {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 18px;
+  gap: 14px;
 }
 
-.flinks-hd h3 {
-  font-size: 20px;
-  font-weight: 800;
-}
-
-.flinks-hd p {
-  font-size: 12.5px;
+.action-text {
+  font-size: 12px;
   color: var(--c-text-3);
+  transition: color var(--dur-fast);
 }
 
-.flinks-hd__actions {
-  display: flex;
-  gap: 8px;
+.action-text:hover {
+  color: var(--c-text);
+}
+
+.action-text--accent {
+  color: var(--c-accent);
 }
 
 .flinks-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 20px;
 }
 
-/* Signature Hover Animation: Avatar Shrinks + Info Slides Over */
 .flink-card {
   position: relative;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 14px;
-  padding: 15px 16px;
-  border-radius: var(--r-md);
-  background: var(--c-bg-elevated);
+  padding: 16px 18px;
   border: 1px solid var(--c-border);
-  overflow: hidden;
-  transition: background var(--dur) var(--ease-out),
-              border-color var(--dur),
-              box-shadow var(--dur);
+  border-radius: var(--r-sm);
+  background: var(--c-surface);
+  transition: border-color var(--dur-fast), background-color var(--dur-fast);
+}
+
+.flink-card:hover {
+  border-color: var(--c-accent-border);
+  background: var(--c-bg-soft);
 }
 
 .flink-avatar {
-  width: 56px;
-  height: 56px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   flex-shrink: 0;
   overflow: hidden;
   display: grid;
   place-items: center;
-  color: #fff;
-  font-weight: 800;
-  font-size: 20px;
-  transition: transform 0.45s var(--ease-out), opacity 0.35s;
+  background: var(--c-bg-soft);
+  border: 1px solid var(--c-border);
+  font-family: var(--font-serif);
+  font-size: 17px;
+  color: var(--c-text-2);
 }
 
 .flink-avatar img {
@@ -264,13 +227,18 @@ onMounted(load)
 .flink-info {
   flex: 1;
   min-width: 0;
-  transition: transform 0.45s var(--ease-out);
+}
+
+.flink-name-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .flink-name {
-  display: block;
-  font-size: 15.5px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 500;
   color: var(--c-text);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -278,84 +246,68 @@ onMounted(load)
   transition: color var(--dur-fast);
 }
 
+.flink-card:hover .flink-name {
+  color: var(--c-accent);
+}
+
+.flink-arrow {
+  font-size: 12px;
+  color: var(--c-text-3);
+  flex-shrink: 0;
+}
+
 .flink-desc {
-  margin-top: 3px;
-  font-size: 12.5px;
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.55;
   color: var(--c-text-2);
-  line-height: 1.5;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  transition: color var(--dur-fast);
-}
-
-.flink-card:hover,
-.flink-card.is-roulette {
-  background: var(--c-primary-grad);
-  border-color: transparent;
-  box-shadow: var(--shadow-hover);
-}
-
-.flink-card:hover .flink-avatar {
-  transform: scale(0);
-  opacity: 0;
-}
-
-.flink-card:hover .flink-info {
-  transform: translateX(-70px);
-}
-
-.flink-card:hover .flink-name,
-.flink-card:hover .flink-desc,
-.flink-card.is-roulette .flink-name,
-.flink-card.is-roulette .flink-desc {
-  color: #fff;
 }
 
 .flink-admin {
   position: absolute;
-  top: 6px;
-  right: 8px;
+  right: 12px;
+  bottom: 10px;
   display: flex;
-  gap: 4px;
-  z-index: 2;
+  gap: 8px;
+  font-size: 11px;
+  background: var(--c-surface);
+  padding: 2px 6px;
+  border-radius: var(--r-xs);
+  border: 1px solid var(--c-border-soft);
 }
 
 .flink-admin button {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.28);
-  color: #fff;
-  font-size: 12px;
-  display: grid;
-  place-items: center;
+  color: var(--c-text-3);
 }
+
 .flink-admin button:hover {
-  background: var(--c-danger);
+  color: var(--c-accent);
 }
 
 .flinks-empty {
-  padding: 28px 0;
-  text-align: center;
+  padding: 32px 0;
   color: var(--c-text-3);
   font-size: 13.5px;
 }
 
 .f-field {
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
+
 .f-field label {
   display: block;
-  margin-bottom: 5px;
+  margin-bottom: 6px;
   font-size: 12.5px;
-  font-weight: 700;
   color: var(--c-text-2);
 }
+
 .f-input {
   width: 100%;
-  height: 38px;
+  height: 36px;
   padding: 0 12px;
   border-radius: var(--r-sm);
   border: 1px solid var(--c-border);
@@ -363,7 +315,14 @@ onMounted(load)
   color: var(--c-text);
   outline: none;
 }
+
 .f-input:focus {
-  border-color: var(--c-primary);
+  border-color: var(--c-accent);
+}
+
+@media (max-width: 640px) {
+  .flinks-grid {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

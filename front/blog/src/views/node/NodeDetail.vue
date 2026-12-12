@@ -1,58 +1,31 @@
 <template>
-  <div class="post-detail-view">
-    <!-- Full-bleed Wave Header Banner above Two-Column Layout -->
-    <Teleport v-if="heroSlotEl" :to="heroSlotEl">
-      <PostHeader v-if="node" :node="node" :category-title="leafCategoryTitle" />
-      <PageBanner
-        v-else-if="isAboutPage"
-        kicker="ABOUT"
-        title="关于 BigSmartie"
-        subtitle="写给自己的数字花园与潮汐航行日志"
-        tone="sunset"
-      />
-      <PageBanner
-        v-else-if="!loading"
-        kicker="NOT FOUND"
-        title="未能找到该页面"
-        subtitle="这篇内容可能还在草稿箱中，或者链接已经变更"
-        tone="sea"
-      />
-    </Teleport>
-
+  <div class="detail-page">
     <!-- Loading -->
-    <div v-if="loading" class="main-panel post-state">
-      <span>🌊</span>
-      <p>正在展开卷轴...</p>
-    </div>
+    <div v-if="loading" class="detail-state">正在加载内容...</div>
 
-    <!-- Dedicated Creative About Page (works even without an 'about' node in DB!) -->
+    <!-- Dedicated About Page -->
     <template v-else-if="isAboutPage">
-      <article class="main-panel">
-        <div class="post-topbar">
-          <nav class="breadcrumbs" aria-label="面包屑导航">
-            <router-link to="/" class="crumb-home">🏠 首页</router-link>
-            <span class="crumb-sep">›</span>
-            <span class="crumb-pill">关于我</span>
-          </nav>
-
-          <div v-if="userStore.isGod" class="post-topbar__actions">
-            <button
-              type="button"
-              class="k-btn k-btn--primary k-btn--sm"
-              @click="$router.push(node ? '/admin/editor/about' : '/admin/editor/new')"
+      <div class="reading-single vellum-sheet">
+        <header class="page-head">
+          <div class="about-top-row">
+            <p class="page-eyebrow">ABOUT · COLOPHON</p>
+            <router-link
+              v-if="userStore.isGod"
+              :to="node ? '/admin/editor/about' : '/admin/editor/new'"
+              class="action-edit"
             >
-              ✎ {{ node ? '编辑关于正文' : '新建 about 节点' }}
-            </button>
+              {{ node ? '编辑关于正文' : '新建 about 节点' }}
+            </router-link>
           </div>
-        </div>
+          <h1 class="page-title">关于 <em>BigSmartie</em></h1>
+          <p class="page-subtitle">个人技术记录、阅读摘录与站点的长期建设笔记。</p>
+        </header>
 
         <AboutShowcase />
 
         <div v-if="node?.content" class="about-extra-md">
-          <div class="section-divider">
-            <span class="section-divider__ornament">✦</span>
-            <span>更多自述</span>
-            <span class="section-divider__ornament">✦</span>
+          <div class="section-label">
+            <span class="section-label__title">NOTES · 自述</span>
           </div>
           <div
             ref="articleRef"
@@ -61,165 +34,180 @@
             v-html="parsedContent"
           ></div>
         </div>
-      </article>
 
-      <section v-if="node?.is_commentable" class="main-panel comment-panel">
-        <CommentSection :node-id="node.id" :preset-quote="quotedSelection" @quote-consumed="quotedSelection = ''" />
-      </section>
+        <section v-if="node?.is_commentable" class="detail-comments">
+          <CommentSection
+            :node-id="node.id"
+            :preset-quote="quotedSelection"
+            @quote-consumed="quotedSelection = ''"
+          />
+        </section>
+      </div>
     </template>
 
-    <!-- Article Main Panel -->
+    <!-- Standard Article / Category Container / Friends -->
     <template v-else-if="node">
-      <article class="main-panel">
-        <!-- Top Toolbar: Koharu Breadcrumb + Copy Markdown + Admin Edit -->
-        <div class="post-topbar">
-          <nav class="breadcrumbs" aria-label="面包屑导航">
-            <router-link to="/" class="crumb-home">🏠 首页</router-link>
-            <template v-for="crumb in breadcrumbs" :key="crumb.id">
-              <span class="crumb-sep">›</span>
-              <router-link :to="`/n/${crumb.slug}`" class="crumb-pill">
-                {{ crumb.title }}
-              </router-link>
-            </template>
-          </nav>
+      <div class="reading-layout" :class="{ 'has-rail': hasReadingRail }">
+        <article class="reading-main vellum-sheet">
+          <PostHeader
+            :node="node"
+            :breadcrumbs="breadcrumbs"
+            :is-god="userStore.isGod"
+            :md-copied="mdCopied"
+            :show-summary="showSummaryBox"
+            @copy-md="copyFullMarkdown"
+            @zoom-cover="openImage"
+          />
 
-          <div class="post-topbar__actions">
-            <button
-              v-if="node.content"
-              type="button"
-              class="k-btn k-btn--sm"
-              @click="copyFullMarkdown"
-            >
-              <span>{{ mdCopied ? '✓ 已复制 Markdown' : '📋 复制 Markdown' }}</span>
-            </button>
+          <!-- Stale Technical Content Notice (>180 days) -->
+          <aside v-if="staleDays > 180" class="stale-note">
+            本文最后更新于 <span class="mono-num">{{ staleDays }}</span> 天前，部分技术细节或依赖版本可能已随时间演进。
+          </aside>
 
-            <button
-              v-if="userStore.isGod"
-              type="button"
-              class="k-btn k-btn--primary k-btn--sm"
-              @click="$router.push(`/admin/editor/${node.slug}`)"
-            >
-              ✎ 编辑
-            </button>
-          </div>
-        </div>
+          <!-- Markdown Body -->
+          <div
+            ref="articleRef"
+            class="md-prose"
+            @click="handleMarkdownClick"
+            @mouseup="handleSelectionToolbar"
+            v-html="parsedContent"
+          ></div>
 
-        <!-- Time Hourglass Stale Notice (>180 days) -->
-        <div v-if="staleDays > 180" class="hourglass-notice">
-          <span>⏳</span>
-          <span>
-            时光沙漏提示：本文最后更新于 <strong>{{ staleDays }} 天前</strong>，部分技术细节或依赖版本可能已随时间演进。
-          </span>
-        </div>
+          <!-- Friend Links Directory -->
+          <FriendLinks v-if="node.slug === 'friends'" />
 
-        <!-- Collapsible Summary Accordion (blog.cosine.ren style!) -->
-        <details v-if="showSummaryBox" class="summary-callout" open>
-          <summary class="summary-callout__hd">
-            <span>✦ 文章导读</span>
-            <small>摘要</small>
-          </summary>
-          <p class="summary-callout__body">{{ node.summary }}</p>
-        </details>
+          <!-- Category Container Child Articles -->
+          <section v-if="node.type === 2" class="category-children">
+            <div class="section-label">
+              <span class="section-label__title">ARTICLES IN COLUMN</span>
+              <span class="section-label__meta">{{ childArticles.length }} 篇</span>
+            </div>
 
-        <!-- Markdown Prose Container -->
-        <div
-          ref="articleRef"
-          class="md-prose"
-          @click="handleMarkdownClick"
-          @mouseup="handleSelectionToolbar"
-          v-html="parsedContent"
-        ></div>
+            <div v-if="childArticles.length" class="child-list">
+              <PostCard
+                v-for="child in childArticles"
+                :key="child.id"
+                :post="{ ...child, category_title: node.title, category_slug: node.slug }"
+              />
+            </div>
+            <p v-else class="empty-children">该专栏下暂时还没有发布文章。</p>
+          </section>
 
-        <!-- Friend Links Special Section -->
-        <FriendLinks v-if="node.slug === 'friends'" />
+          <!-- Standard Article Colophon, Prev/Next & Related -->
+          <template v-if="isStandardArticle">
+            <div class="colophon">
+              <div class="colophon__row">
+                <span class="colophon__key">作者</span>
+                <span>BigSmartie</span>
+              </div>
+              <div class="colophon__row">
+                <span class="colophon__key">链接</span>
+                <a :href="currentFullUrl" class="mono-num" @click.prevent="copyLink">{{ displayFullUrl }}</a>
+              </div>
+              <div class="colophon__row">
+                <span class="colophon__key">许可</span>
+                <span>CC BY-NC-SA 4.0 · 转载请注明出处</span>
+              </div>
+            </div>
 
-        <!-- Container Category Node: Child Articles List reusing @container PostCard -->
-        <section v-if="node.type === 2" class="category-children">
-          <div class="section-divider">
-            <span class="section-divider__ornament">✦</span>
-            <span>专栏收录文章 ({{ childArticles.length }})</span>
-            <span class="section-divider__ornament">✦</span>
-          </div>
+            <PostNav :prev="adjacentPosts.prev" :next="adjacentPosts.next" />
+          </template>
 
-          <div v-if="childArticles.length" class="child-post-list">
-            <PostCard
-              v-for="(child, idx) in childArticles"
-              :key="child.id"
-              :post="{ ...child, category_title: node.title, category_slug: node.slug }"
-              :reverse="idx % 2 === 1"
+          <!-- Comments -->
+          <section v-if="node.is_commentable" class="detail-comments">
+            <CommentSection
+              :node-id="node.id"
+              :preset-quote="quotedSelection"
+              @quote-consumed="quotedSelection = ''"
             />
-          </div>
-          <p v-else class="empty-children">该专栏下暂时还没有发布文章～</p>
-        </section>
+          </section>
 
-        <!-- Regular Article Footer: Signature, Copyright, Prev/Next -->
-        <template v-if="isStandardArticle">
-          <div class="post-signature">
-            <span v-if="finishedReading" class="finish-badge">
-              🎉 你已读完本文（约 {{ estimateReadingMinutes(node) }} 分钟），感谢停留！
-            </span>
-            <span>— 执笔于 BigSmartie · {{ formatDate(node.updated_at || node.created_at) }}</span>
-          </div>
+          <!-- Related & Random Recommendations -->
+          <section v-if="isStandardArticle && bottomRecs.length" class="detail-recs">
+            <div class="recs-grid">
+              <div v-if="seriesSiblings.length">
+                <div class="section-label">
+                  <span class="section-label__title">SAME COLUMN · 同专栏</span>
+                </div>
+                <ol class="recs-list">
+                  <li v-for="(item, i) in seriesSiblings.slice(0, 5)" :key="item.id">
+                    <span class="mono-num">{{ String(i + 1).padStart(2, '0') }}</span>
+                    <router-link :to="`/n/${item.slug}`">{{ item.title }}</router-link>
+                  </li>
+                </ol>
+              </div>
 
-          <div ref="copyrightRef" class="copyright-box">
-            <div class="copyright-box__row">
-              <strong>本文作者：</strong>
-              <span>BigSmartie</span>
+              <div>
+                <div class="section-label">
+                  <span class="section-label__title">FURTHER READING · 延伸阅读</span>
+                </div>
+                <ol class="recs-list">
+                  <li v-for="(item, i) in bottomRecs" :key="item.id">
+                    <span class="mono-num">{{ String(i + 1).padStart(2, '0') }}</span>
+                    <router-link :to="`/n/${item.slug}`">{{ item.title }}</router-link>
+                  </li>
+                </ol>
+              </div>
             </div>
-            <div class="copyright-box__row">
-              <strong>本文链接：</strong>
-              <a :href="currentFullUrl" @click.prevent="copyLink">{{ currentFullUrl }}</a>
+          </section>
+        </article>
+
+        <!-- Quiet Desktop Sticky Reading Rail: TOC + Series -->
+        <aside v-if="hasReadingRail" class="reading-rail vellum-sheet">
+          <div v-if="tocItems.length" class="rail-section">
+            <div class="rail-title">
+              <span>ON THIS PAGE</span>
+              <span class="mono-num">{{ percent }}%</span>
             </div>
-            <div class="copyright-box__row">
-              <strong>版权声明：</strong>
-              <span>本博客所有文章除特别声明外，均采用 CC BY-NC-SA 4.0 许可协议，转载请注明出处。</span>
-            </div>
+            <ul ref="tocListRef" class="toc-list">
+              <li
+                v-for="item in tocItems"
+                :key="item.id"
+                :data-toc-id="item.id"
+                class="toc-link"
+                :class="[`lv-${item.level}`, { 'is-active': item.id === activeHeadingId }]"
+                @click="scrollToHeading(item.id)"
+              >
+                {{ item.text }}
+              </li>
+            </ul>
           </div>
 
-          <PostNav :prev="adjacentPosts.prev" :next="adjacentPosts.next" />
-        </template>
-      </article>
-
-      <!-- Comment Card -->
-      <section v-if="node.is_commentable" class="main-panel comment-panel">
-        <CommentSection :node-id="node.id" :preset-quote="quotedSelection" @quote-consumed="quotedSelection = ''" />
-      </section>
-
-      <!-- Koharu Bottom Related & Random Two-Column Block -->
-      <section v-if="isStandardArticle && bottomRecs.length" class="main-panel recs-panel">
-        <div class="recs-cols">
-          <div v-if="seriesSiblings.length">
-            <h4 class="recs-heading">📂 同专栏文章</h4>
-            <ol class="recs-list">
-              <li v-for="(item, i) in seriesSiblings.slice(0, 5)" :key="item.id">
-                <span class="num">{{ String(i + 1).padStart(2, '0') }}</span>
-                <router-link :to="`/n/${item.slug}`">{{ item.title }}</router-link>
+          <div v-if="seriesContext && seriesContext.items.length > 1" class="rail-section">
+            <div class="rail-title">
+              <router-link :to="`/n/${seriesContext.categorySlug}`" class="rail-series-cat">
+                {{ seriesContext.categoryTitle }}
+              </router-link>
+              <span class="mono-num">
+                {{ seriesContext.currentIndex + 1 }}/{{ seriesContext.items.length }}
+              </span>
+            </div>
+            <ol class="series-list">
+              <li
+                v-for="(item, idx) in seriesContext.items"
+                :key="item.id"
+                :class="{ 'is-current': item.slug === node.slug }"
+              >
+                <router-link :to="`/n/${item.slug}`">
+                  <span class="mono-num">{{ String(idx + 1).padStart(2, '0') }}</span>
+                  <span>{{ item.title }}</span>
+                </router-link>
               </li>
             </ol>
           </div>
-
-          <div>
-            <h4 class="recs-heading">🌊 随机推荐</h4>
-            <ol class="recs-list">
-              <li v-for="(item, i) in bottomRecs" :key="item.id">
-                <span class="num">{{ String(i + 1).padStart(2, '0') }}</span>
-                <router-link :to="`/n/${item.slug}`">{{ item.title }}</router-link>
-              </li>
-            </ol>
-          </div>
-        </div>
-      </section>
+        </aside>
+      </div>
     </template>
 
     <!-- Not Found -->
-    <div v-else class="main-panel post-state">
-      <span>🐚</span>
-      <h2>文章不存在或尚未公开</h2>
-      <p>这篇内容可能还在草稿箱中，或者链接已变更。</p>
-      <router-link to="/" class="k-btn k-btn--primary" style="margin-top: 16px">返回首页</router-link>
+    <div v-else class="detail-state">
+      <p class="page-eyebrow">404 · NOT FOUND</p>
+      <h2>未能找到该页面</h2>
+      <p>这篇内容可能尚未公开，或链接已发生变更。</p>
+      <router-link to="/" class="btn btn--primary" style="margin-top: 20px">返回首页</router-link>
     </div>
 
-    <!-- Floating Text Selection Mini Toolbar -->
+    <!-- Floating Text Selection Quote Toolbar -->
     <Teleport to="body">
       <div
         v-if="selectionBar.visible"
@@ -237,13 +225,12 @@
 </template>
 
 <script setup>
-import { computed, getCurrentInstance, inject, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, getCurrentInstance, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import 'katex/dist/katex.min.css'
 
 import { getNodeDetail } from '@/api/node'
 import PostHeader from '@/components/post/PostHeader.vue'
-import PageBanner from '@/components/layout/PageBanner.vue'
 import AboutShowcase from '@/components/about/AboutShowcase.vue'
 import PostNav from '@/components/post/PostNav.vue'
 import ImageViewer from '@/components/post/ImageViewer.vue'
@@ -252,15 +239,14 @@ import FriendLinks from '@/components/FriendLinks.vue'
 import CommentSection from '@/components/CommentSection.vue'
 import { usePosts } from '@/composables/usePosts'
 import { useArticleState } from '@/composables/useArticleState'
+import { useScroll } from '@/composables/useScroll'
 import { useUserStore } from '@/store/user'
-import { estimateReadingMinutes, formatDate } from '@/utils/content'
 import { renderMarkdown } from '@/utils/markdown'
-import { fireReadingConfetti } from '@/components/effects/confetti'
 
 const { proxy } = getCurrentInstance()
-const heroSlotEl = inject('heroSlotEl', ref(null))
 const route = useRoute()
 const userStore = useUserStore()
+const { percent } = useScroll()
 const {
   loadNavTree,
   getBreadcrumbs,
@@ -268,24 +254,35 @@ const {
   getSeriesContext,
   getSampledPosts,
 } = usePosts()
-const { setArticle, setActiveHeading, clearArticle } = useArticleState()
+const {
+  tocItems,
+  activeHeadingId,
+  setArticle,
+  setActiveHeading,
+  clearArticle,
+  scrollToHeading,
+} = useArticleState()
 
 const node = ref(null)
 const loading = ref(false)
 const parsedContent = ref('')
 const articleRef = ref(null)
-const copyrightRef = ref(null)
+const tocListRef = ref(null)
 const imageViewerRef = ref(null)
 const mdCopied = ref(false)
 const quotedSelection = ref('')
 const bottomRecs = ref([])
-const finishedReading = ref(false)
-const celebratedSlugs = new Set()
 
 const selectionBar = ref({ visible: false, x: 0, y: 0, text: '' })
 
 let headingObserver = null
-let finishObserver = null
+
+const isAboutPage = computed(() => route.params.slug === 'about')
+
+const isStandardArticle = computed(() => {
+  if (!node.value) return false
+  return node.value.type === 1 && !['friends', 'about', 'home'].includes(node.value.slug)
+})
 
 const staleDays = computed(() => {
   if (!isStandardArticle.value || !node.value) return 0
@@ -299,20 +296,12 @@ const breadcrumbs = computed(() => {
   return getBreadcrumbs(node.value.slug)
 })
 
-const leafCategoryTitle = computed(() => {
-  const trail = breadcrumbs.value
-  return trail.length ? trail[trail.length - 1].title : ''
-})
-
-const isAboutPage = computed(() => route.params.slug === 'about')
-
-const isStandardArticle = computed(() => {
-  if (!node.value) return false
-  return node.value.type === 1 && !['friends', 'about', 'home'].includes(node.value.slug)
-})
-
 const showSummaryBox = computed(() => {
-  return isStandardArticle.value && Boolean(node.value?.summary?.trim()) && (node.value?.content?.length || 0) > 260
+  return (
+    isStandardArticle.value &&
+    Boolean(node.value?.summary?.trim()) &&
+    (node.value?.content?.length || 0) > 260
+  )
 })
 
 const childArticles = computed(() => {
@@ -325,15 +314,31 @@ const adjacentPosts = computed(() => {
   return getAdjacentPosts(node.value.slug)
 })
 
+const seriesContext = computed(() => {
+  if (!node.value?.slug) return null
+  return getSeriesContext(node.value.slug)
+})
+
 const seriesSiblings = computed(() => {
-  if (!node.value?.slug) return []
-  const ctx = getSeriesContext(node.value.slug)
-  return (ctx?.items || []).filter((item) => item.slug !== node.value.slug)
+  if (!seriesContext.value?.items) return []
+  return seriesContext.value.items.filter((item) => item.slug !== node.value.slug)
+})
+
+const hasReadingRail = computed(() => {
+  return tocItems.value.length > 0 || (seriesContext.value?.items?.length || 0) > 1
 })
 
 const currentFullUrl = computed(() => {
   if (typeof window === 'undefined') return ''
   return window.location.href
+})
+
+const displayFullUrl = computed(() => {
+  try {
+    return decodeURI(currentFullUrl.value)
+  } catch {
+    return currentFullUrl.value
+  }
 })
 
 function setupTocAndObserver() {
@@ -366,7 +371,7 @@ function setupTocAndObserver() {
           setActiveHeading(topEl.id, text)
         }
       },
-      { rootMargin: '-76px 0px -68% 0px' },
+      { rootMargin: '-84px 0px -68% 0px' },
     )
     headings.forEach((h) => headingObserver.observe(h))
   }
@@ -385,9 +390,14 @@ async function fetchArticle() {
     parsedContent.value = renderMarkdown(data.content || '')
     bottomRecs.value = getSampledPosts(5, slug)
   } catch (err) {
-    console.error('Failed to load article:', err)
+    if (slug !== 'about') {
+      console.error('Failed to load article:', err)
+    }
     node.value = null
     parsedContent.value = ''
+    if (slug === 'about') {
+      document.title = '关于 · BigSmartie'
+    }
     clearArticle()
   } finally {
     loading.value = false
@@ -395,36 +405,12 @@ async function fetchArticle() {
 
   await nextTick()
   setupTocAndObserver()
-  setupFinishObserver()
 }
 
-function setupFinishObserver() {
-  finishObserver?.disconnect()
-  finishedReading.value = false
-  if (!isStandardArticle.value || !copyrightRef.value || typeof IntersectionObserver === 'undefined') {
-    return
-  }
-  const slug = node.value?.slug
-  if (slug && celebratedSlugs.has(slug)) {
-    finishedReading.value = true
-    return
-  }
-  finishObserver = new IntersectionObserver(
-    ([entry]) => {
-      if (!entry.isIntersecting) return
-      finishedReading.value = true
-      if (slug && !celebratedSlugs.has(slug)) {
-        celebratedSlugs.add(slug)
-        fireReadingConfetti()
-      }
-      finishObserver?.disconnect()
-    },
-    { threshold: 0.4 },
-  )
-  finishObserver.observe(copyrightRef.value)
+function openImage(imgEl) {
+  if (imgEl) imageViewerRef.value?.open(imgEl)
 }
 
-// Event Delegation for Code Copy, Code Expand, and Image Lightbox
 async function handleMarkdownClick(event) {
   const copyBtn = event.target.closest('[data-copy-code]')
   if (copyBtn) {
@@ -432,11 +418,11 @@ async function handleMarkdownClick(event) {
     try {
       await navigator.clipboard.writeText(raw)
       copyBtn.classList.add('is-copied')
-      copyBtn.textContent = '✓ 已复制'
+      copyBtn.textContent = '已复制'
       window.setTimeout(() => {
         copyBtn.classList.remove('is-copied')
         copyBtn.textContent = '复制'
-      }, 2000)
+      }, 1800)
     } catch {
       proxy?.$toast?.add('复制失败，请手动选中复制', 'error')
     }
@@ -448,7 +434,7 @@ async function handleMarkdownClick(event) {
     const block = toggleBtn.closest('.md-code-block')
     if (block) {
       const collapsed = block.classList.toggle('is-collapsed')
-      toggleBtn.textContent = collapsed ? '展开代码 ▾' : '收起代码 ▴'
+      toggleBtn.textContent = collapsed ? '展开代码' : '收起代码'
     }
     return
   }
@@ -464,10 +450,10 @@ async function copyFullMarkdown() {
   try {
     await navigator.clipboard.writeText(node.value.content)
     mdCopied.value = true
-    proxy?.$toast?.add('全文 Markdown 已复制 🐚', 'success')
+    proxy?.$toast?.add('已复制全文 Markdown', 'success')
     window.setTimeout(() => {
       mdCopied.value = false
-    }, 2200)
+    }, 2000)
   } catch {
     proxy?.$toast?.add('复制失败', 'error')
   }
@@ -476,7 +462,7 @@ async function copyFullMarkdown() {
 async function copyLink() {
   try {
     await navigator.clipboard.writeText(currentFullUrl.value)
-    proxy?.$toast?.add('文章链接已复制', 'success')
+    proxy?.$toast?.add('链接已复制', 'success')
   } catch {}
 }
 
@@ -520,6 +506,13 @@ function hideSelectionOnScroll() {
   if (selectionBar.value.visible) selectionBar.value.visible = false
 }
 
+watch(activeHeadingId, async (id) => {
+  if (!id || !tocListRef.value) return
+  await nextTick()
+  const el = tocListRef.value.querySelector(`[data-toc-id="${id}"]`)
+  el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+})
+
 watch(() => route.params.slug, fetchArticle)
 
 onMounted(() => {
@@ -529,258 +522,313 @@ onMounted(() => {
 
 onUnmounted(() => {
   headingObserver?.disconnect()
-  finishObserver?.disconnect()
   clearArticle()
   window.removeEventListener('scroll', hideSelectionOnScroll)
 })
 </script>
 
 <style scoped>
-.post-detail-view {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.post-state {
-  min-height: 280px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+.detail-state {
+  padding: 96px 0;
   text-align: center;
-  gap: 8px;
   color: var(--c-text-2);
 }
 
-.post-state > span {
-  font-size: 34px;
+.detail-state h2 {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 500;
+  color: var(--c-text);
+  margin-bottom: 8px;
 }
 
-/* Top Breadcrumb & Actions */
-.post-topbar {
+.reading-single {
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+.about-top-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding-bottom: 18px;
-  margin-bottom: 22px;
-  border-bottom: 1px dashed var(--c-border);
 }
 
-.breadcrumbs {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  font-size: 13px;
-  color: var(--c-text-2);
+.about-top-row .page-eyebrow {
+  margin-bottom: 12px;
 }
 
-.crumb-home:hover {
-  color: var(--c-primary);
+.action-edit {
+  font-size: 12.5px;
+  color: var(--c-accent);
+  margin-bottom: 12px;
 }
 
-.crumb-sep {
-  color: var(--c-text-3);
+.about-extra-md {
+  margin-top: 48px;
 }
 
-.crumb-pill {
-  padding: 2px 10px;
-  border-radius: var(--r-full);
-  background: var(--c-primary-soft);
-  color: var(--c-primary);
-  font-size: 12px;
-  font-weight: 700;
+/* Reading Room Layout */
+.reading-layout {
+  max-width: 740px;
+  margin: 0 auto;
 }
 
-.post-topbar__actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.reading-layout.has-rail {
+  max-width: var(--container);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 244px;
+  justify-content: space-between;
+  gap: 24px;
+  align-items: start;
 }
 
-.k-btn--sm {
-  min-height: 30px;
-  padding: 0 12px;
-  font-size: 12px;
+.reading-main {
+  min-width: 0;
 }
 
-/* Time Hourglass Notice */
-.hourglass-notice {
-  margin-bottom: 20px;
-  padding: 11px 16px;
-  border-radius: var(--r-sm);
-  background: rgba(235, 168, 52, 0.14);
-  border: 1px solid rgba(214, 146, 36, 0.32);
-  color: var(--c-text-2);
-  font-size: 13px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.finish-badge {
-  display: inline-block;
-  margin-right: 12px;
-  padding: 2px 10px;
-  border-radius: var(--r-full);
-  background: var(--c-sea-soft);
-  color: var(--c-sea);
-  font-style: normal;
-  font-weight: 700;
-  font-size: 12px;
-}
-
-/* Collapsible Summary Box */
-.summary-callout {
-  margin-bottom: 24px;
-  padding: 14px 18px;
-  border-radius: var(--r-md);
+/* Stale Notice */
+.stale-note {
+  margin-bottom: 28px;
+  padding: 12px 16px;
+  border-left: 2px solid var(--c-accent);
   background: var(--c-bg-soft);
-  border: 1px solid var(--c-border);
-}
-
-.summary-callout__hd {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  cursor: pointer;
   font-size: 13.5px;
-  font-weight: 700;
-  color: var(--c-primary);
-  list-style: none;
-}
-.summary-callout__hd::-webkit-details-marker {
-  display: none;
-}
-
-.summary-callout__hd small {
-  font-size: 11px;
-  color: var(--c-text-3);
-}
-
-.summary-callout__body {
-  margin-top: 8px;
-  font-size: 14px;
-  line-height: 1.7;
   color: var(--c-text-2);
 }
 
-/* Category Children */
+/* Category Container Children */
 .category-children {
-  margin-top: 28px;
-}
-
-.child-post-list {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  margin-top: 44px;
 }
 
 .empty-children {
-  text-align: center;
-  padding: 28px 0;
+  padding: 32px 0;
+  font-size: 14px;
   color: var(--c-text-3);
 }
 
-/* Signature & Copyright */
-.post-signature {
-  margin-top: 32px;
-  text-align: right;
-  font-size: 13px;
-  color: var(--c-text-3);
-  font-style: italic;
-}
-
-.copyright-box {
-  margin-top: 18px;
-  padding: 16px 20px;
-  border-radius: var(--r-sm);
-  background: var(--c-bg-soft);
-  border-left: 4px solid var(--c-primary);
+/* Colophon */
+.colophon {
+  margin-top: 52px;
+  padding: 20px 0;
+  border-top: 1px solid var(--c-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   font-size: 13px;
   color: var(--c-text-2);
-  display: grid;
-  gap: 6px;
 }
 
-.copyright-box__row a {
-  color: var(--c-primary);
+.colophon__row {
+  display: flex;
+  gap: 16px;
+}
+
+.colophon__key {
+  width: 36px;
+  flex-shrink: 0;
+  color: var(--c-text-3);
+}
+
+.colophon__row a {
+  color: var(--c-accent);
   word-break: break-all;
 }
-.copyright-box__row a:hover {
+
+.colophon__row a:hover {
   text-decoration: underline;
 }
 
-/* Bottom Related & Random 2-Column Block */
-.recs-cols {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 24px;
+/* Comments & Related */
+.detail-comments {
+  margin-top: 56px;
 }
 
-.recs-heading {
-  font-size: 15px;
-  font-weight: 700;
-  margin-bottom: 12px;
-  padding-bottom: 8px;
-  border-bottom: 1px dashed var(--c-border);
+.detail-recs {
+  margin-top: 56px;
+}
+
+.recs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 36px;
 }
 
 .recs-list {
   list-style: none;
-  display: grid;
-  gap: 8px;
 }
 
 .recs-list li {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  align-items: baseline;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--c-border-soft);
   font-size: 13.5px;
 }
 
-.recs-list .num {
-  font-family: var(--font-mono);
-  font-size: 12px;
+.recs-list .mono-num {
+  font-size: 11px;
   color: var(--c-text-3);
+  flex-shrink: 0;
 }
 
 .recs-list a {
+  color: var(--c-text-2);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--c-text-2);
   transition: color var(--dur-fast);
 }
+
 .recs-list a:hover {
-  color: var(--c-primary);
+  color: var(--c-accent);
 }
 
-/* Floating Selection Toolbar */
+/* Sticky Reading Rail (TOC + Series) */
+.reading-rail {
+  position: sticky;
+  top: 84px;
+  max-height: calc(100vh - 112px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 24px 22px;
+}
+
+.rail-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: var(--c-text-3);
+  margin-bottom: 12px;
+}
+
+.rail-series-cat {
+  font-family: var(--font-body);
+  font-size: 12px;
+  letter-spacing: 0;
+  color: var(--c-text-2);
+}
+
+.rail-series-cat:hover {
+  color: var(--c-accent);
+}
+
+.toc-list {
+  list-style: none;
+  border-left: 1px solid var(--c-border);
+}
+
+.toc-link {
+  position: relative;
+  padding: 5px 0 5px 14px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--c-text-3);
+  cursor: pointer;
+  transition: color var(--dur-fast);
+}
+
+.toc-link.lv-3 {
+  padding-left: 24px;
+}
+
+.toc-link.lv-4 {
+  padding-left: 34px;
+}
+
+.toc-link:hover {
+  color: var(--c-text);
+}
+
+.toc-link.is-active {
+  color: var(--c-accent);
+}
+
+.toc-link.is-active::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: 4px;
+  bottom: 4px;
+  width: 1.5px;
+  background: var(--c-accent);
+}
+
+.series-list {
+  list-style: none;
+}
+
+.series-list li a {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--c-text-3);
+  transition: color var(--dur-fast);
+}
+
+.series-list li a:hover {
+  color: var(--c-text);
+}
+
+.series-list li.is-current a {
+  color: var(--c-accent);
+  font-weight: 500;
+}
+
+.series-list .mono-num {
+  font-size: 10.5px;
+  flex-shrink: 0;
+}
+
+/* Selection Quote Toolbar */
 .sel-toolbar {
   position: fixed;
   z-index: 400;
   transform: translateX(-50%);
   display: inline-flex;
   gap: 2px;
-  padding: 4px;
-  border-radius: var(--r-full);
-  background: var(--c-code-bg);
-  color: #fff;
-  box-shadow: var(--shadow-float);
+  padding: 3px;
+  border-radius: var(--r-sm);
+  background: var(--c-text);
+  color: var(--c-bg);
+  box-shadow: var(--shadow-popover);
 }
 
 .sel-toolbar button {
-  padding: 4px 11px;
-  border-radius: var(--r-full);
+  padding: 4px 10px;
+  border-radius: var(--r-xs);
   font-size: 12px;
-  font-weight: 600;
-  color: #fff;
+  color: var(--c-bg);
 }
+
 .sel-toolbar button:hover {
-  background: var(--c-primary);
+  background: var(--c-accent);
+}
+
+@media (max-width: 1120px) {
+  .reading-layout.has-rail {
+    grid-template-columns: minmax(0, 1fr) 220px;
+    gap: 20px;
+  }
+}
+
+@media (max-width: 900px) {
+  .reading-layout.has-rail {
+    display: block;
+    max-width: 740px;
+  }
+
+  .reading-rail {
+    display: none;
+  }
 }
 </style>

@@ -1,215 +1,199 @@
 <template>
   <footer class="site-footer">
-    <!-- Beach Edge with Scurrying Crab + Inverted Sea Waves -->
-    <div class="footer-shore" @pointermove="handleShoreMove">
-      <button
-        type="button"
-        class="beach-crab"
-        :class="{ 'is-scared': crabScared, 'is-buried': crabBuried }"
-        title="点我试试？🦀"
-        @click="buryCrab"
-      >
-        <span class="crab-bubbles" v-if="crabBuried">🫧</span>
-        <svg viewBox="0 0 44 28" width="34" height="22" aria-hidden="true">
-          <path d="M8 10 C4 4, 10 2, 13 7" fill="none" stroke="#d95b26" stroke-width="2.6" stroke-linecap="round" />
-          <path d="M36 10 C40 4, 34 2, 31 7" fill="none" stroke="#d95b26" stroke-width="2.6" stroke-linecap="round" />
-          <ellipse cx="22" cy="16" rx="11" ry="7" fill="#e0652e" />
-          <circle cx="18" cy="11" r="1.7" fill="#fff" />
-          <circle cx="26" cy="11" r="1.7" fill="#fff" />
-          <circle cx="18" cy="11" r="0.8" fill="#222" />
-          <circle cx="26" cy="11" r="0.8" fill="#222" />
-          <path d="M11 18 L5 23 M13 20 L8 25 M33 18 L39 23 M31 20 L36 25" stroke="#c8531f" stroke-width="2" stroke-linecap="round" />
-        </svg>
-      </button>
-
-      <Waves height="46px" fill-color="var(--c-sea-deep)" />
-    </div>
-
-    <div class="footer-body">
-      <div class="footer-metrics">
-        <span>📝 {{ formattedWords }} 字</span>
-        <span class="dot">·</span>
-        <span>📚 {{ stats.postCount }} 篇文章</span>
-        <span class="dot">·</span>
-        <span>👁 {{ stats.totalViews }} 次阅读</span>
+    <div class="site-footer__inner">
+      <div class="footer-col">
+        <p class="footer-brand">
+          <span class="footer-brand__name">BigSmartie</span>
+          <span class="footer-sep">/</span>
+          <span class="mono-num">© {{ currentYear }}</span>
+        </p>
+        <p class="footer-meta mono-num">
+          <span>{{ stats.postCount }} 篇文章</span>
+          <span class="footer-sep">·</span>
+          <span>{{ formattedWords }} 字</span>
+          <span class="footer-sep">·</span>
+          <span>运行 {{ runDays }} 天</span>
+        </p>
       </div>
 
-      <p class="footer-runtime">
-        已随潮汐航行 <strong>{{ runtimeText }}</strong>
-      </p>
+      <div class="footer-right">
+        <!-- Quiet Luxury 10-Card Flowing Palette Selector -->
+        <div class="palette-picker" role="group" aria-label="10 组静奢流光色卡">
+          <button
+            type="button"
+            class="palette-picker__label"
+            :class="{ 'is-clickable': !isDailyAuto }"
+            :title="isDailyAuto ? '当前为按天自动轮换色卡' : '点击恢复今日自动轮换色卡'"
+            @click="resetToDaily"
+          >
+            {{ isDailyAuto ? `今日 ${currentPalette.index}/10` : '恢复今日' }}
+          </button>
+          <button
+            v-for="p in palettes"
+            :key="p.id"
+            type="button"
+            class="palette-dot"
+            :class="{ 'is-active': palette === p.id }"
+            :style="{ '--swatch': `linear-gradient(135deg, ${p.stops[0]} 0%, ${p.stops[2]} 65%, ${p.stops[3]} 100%)` }"
+            :title="`${p.index}/10 ${p.label} · ${p.en}${dailyPaletteId === p.id ? '（今日）' : ''}`"
+            :aria-label="`切换至${p.label}色调`"
+            @click="setPalette(p.id)"
+          ></button>
+        </div>
 
-      <p class="footer-copy">
-        <span>© 2026</span>
-        <span class="heart">✦</span>
-        <strong>BigSmartie</strong>
-        <span class="dot">·</span>
-        <span>潮汐与沙滩主题</span>
-        <span class="dot">·</span>
-        <a class="footer-link" href="/rss.xml" target="_blank" rel="noopener">RSS</a>
-        <span class="dot">·</span>
-        <a class="footer-link" href="/sitemap.xml" target="_blank" rel="noopener">Sitemap</a>
-      </p>
+        <nav class="footer-links mono-num" aria-label="站点订阅">
+          <a href="/rss.xml" target="_blank" rel="noopener">RSS</a>
+          <a href="/sitemap.xml" target="_blank" rel="noopener">Sitemap</a>
+          <a href="https://github.com/BigSmartie" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </nav>
+      </div>
     </div>
   </footer>
 </template>
 
 <script setup>
-import { computed, onMounted, onUnmounted, ref } from 'vue'
-import Waves from '@/components/hero/Waves.vue'
+import { computed } from 'vue'
 import { usePosts } from '@/composables/usePosts'
+import { useTheme } from '@/composables/useTheme'
 
 const { stats } = usePosts()
-const launchDate = new Date('2026-01-24T00:00:00+08:00').getTime()
-const runtimeText = ref('')
-let timer = null
+const { palette, palettes, currentPalette, isDailyAuto, dailyPaletteId, setPalette, resetToDaily } = useTheme()
 
-const crabScared = ref(false)
-const crabBuried = ref(false)
-let scareTimer = null
+const currentYear = new Date().getFullYear()
+const launchTimestamp = new Date('2026-01-24T00:00:00+08:00').getTime()
+
+const runDays = computed(() => {
+  return Math.max(1, Math.floor((Date.now() - launchTimestamp) / 86_400_000))
+})
 
 const formattedWords = computed(() => {
   const w = stats.value.totalWords || 0
   return w >= 1000 ? `${(w / 1000).toFixed(1)}k` : String(w)
 })
-
-function updateClock() {
-  const diff = Math.max(0, Math.floor((Date.now() - launchDate) / 1000))
-  const d = Math.floor(diff / 86400)
-  const h = Math.floor((diff % 86400) / 3600)
-  const m = Math.floor((diff % 3600) / 60)
-  const s = diff % 60
-  runtimeText.value = `${d} 天 ${String(h).padStart(2, '0')} 时 ${String(m).padStart(2, '0')} 分 ${String(s).padStart(2, '0')} 秒`
-}
-
-function handleShoreMove(e) {
-  if (crabBuried.value || crabScared.value) return
-  const crabEl = e.currentTarget.querySelector('.beach-crab')
-  if (!crabEl) return
-  const r = crabEl.getBoundingClientRect()
-  const dist = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2))
-  if (dist < 75) {
-    crabScared.value = true
-    clearTimeout(scareTimer)
-    scareTimer = setTimeout(() => {
-      crabScared.value = false
-    }, 2400)
-  }
-}
-
-function buryCrab() {
-  crabBuried.value = true
-  setTimeout(() => {
-    crabBuried.value = false
-  }, 4200)
-}
-
-onMounted(() => {
-  updateClock()
-  timer = window.setInterval(updateClock, 1000)
-})
-
-onUnmounted(() => {
-  if (timer) window.clearInterval(timer)
-  if (scareTimer) clearTimeout(scareTimer)
-})
 </script>
 
 <style scoped>
 .site-footer {
+  position: relative;
+  z-index: 1;
   margin-top: auto;
-  position: relative;
+  background: var(--c-header-bg);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-top: 1px solid var(--c-border);
 }
 
-.footer-shore {
-  position: relative;
-  padding-top: 18px;
-  overflow: hidden;
+.site-footer__inner {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 28px 28px 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
 }
 
-.beach-crab {
-  position: absolute;
-  bottom: 34px;
-  left: 18%;
-  z-index: 2;
-  animation: crab-walk 24s ease-in-out infinite alternate, crab-step 0.28s steps(2) infinite;
-  transition: translate 0.55s var(--ease-out), opacity 0.3s, transform 0.3s;
-}
-
-.beach-crab.is-scared {
-  translate: 150px 0;
-}
-
-.beach-crab.is-buried svg {
-  transform: translateY(14px) scale(0.5);
-  opacity: 0.15;
-}
-
-.crab-bubbles {
-  position: absolute;
-  top: -18px;
-  left: 6px;
-  font-size: 14px;
-  animation: floating 1.2s ease-in-out infinite;
-}
-
-.footer-body {
-  background: var(--c-sea-deep);
-  color: rgba(255, 253, 248, 0.86);
-  padding: 26px 20px 34px;
-  text-align: center;
+.footer-col {
   display: flex;
   flex-direction: column;
+  gap: 4px;
+}
+
+.footer-brand {
+  display: flex;
+  align-items: baseline;
   gap: 8px;
   font-size: 13px;
+  color: var(--c-text-2);
 }
 
-.footer-metrics {
+.footer-brand__name {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  color: var(--c-text);
+}
+
+.footer-meta {
   display: flex;
   align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  font-weight: 600;
-}
-
-.footer-runtime {
-  color: rgba(255, 253, 248, 0.72);
-  font-size: 12.5px;
-}
-
-.footer-runtime strong {
-  font-family: var(--font-mono);
-  color: #ffd79d;
-  font-weight: 600;
-}
-
-.footer-copy {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
   gap: 6px;
-  color: rgba(255, 253, 248, 0.65);
-  font-size: 12.5px;
+  font-size: 11.5px;
+  color: var(--c-text-3);
 }
 
-.heart {
-  color: #ffb07c;
-  display: inline-block;
-  animation: heartbeat 2.4s ease-in-out infinite;
-}
-
-.dot {
+.footer-sep {
   opacity: 0.45;
 }
 
-.footer-link {
-  color: rgba(255, 253, 248, 0.78);
-  text-decoration: none;
-  transition: color 0.2s ease;
+.footer-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24px;
 }
 
-.footer-link:hover {
-  color: #ffd79d;
+.palette-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.palette-picker__label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  color: var(--c-text-3);
+  margin-right: 2px;
+}
+
+.palette-picker__label.is-clickable {
+  color: var(--c-accent);
+}
+
+.palette-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--swatch);
+  border: 1px solid var(--c-border);
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.palette-dot:hover {
+  transform: scale(1.15);
+}
+
+.palette-dot.is-active {
+  outline: 1.5px solid var(--c-text);
+  outline-offset: 2px;
+}
+
+.footer-links {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 12px;
+  color: var(--c-text-3);
+}
+
+.footer-links a {
+  transition: color var(--dur-fast);
+}
+
+.footer-links a:hover {
+  color: var(--c-text);
+}
+
+@media (max-width: 768px) {
+  .site-footer__inner {
+    padding: 24px 20px 30px;
+  }
+}
+
+@media (max-width: 480px) {
+  .site-footer__inner {
+    padding: 22px 16px 28px;
+  }
 }
 </style>

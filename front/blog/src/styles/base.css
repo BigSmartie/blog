@@ -1,4 +1,4 @@
-/* Base Reset & Element Defaults (No wildcard transition!) */
+/* Base Reset & Typographic Defaults */
 *,
 *::before,
 *::after {
@@ -17,16 +17,10 @@ body {
   min-height: 100vh;
   font-family: var(--font-body);
   font-size: 16px;
-  line-height: 1.75;
+  line-height: 1.78;
   color: var(--c-text);
   background-color: var(--c-bg);
-  background-image:
-    radial-gradient(circle at 8% 24%, rgba(200, 100, 40, 0.11), transparent 36%),
-    radial-gradient(circle at 92% 72%, rgba(47, 143, 157, 0.13), transparent 38%),
-    radial-gradient(var(--c-border) 1.2px, transparent 1.2px);
-  background-size: 100% 100%, 100% 100%, 26px 26px;
-  background-attachment: fixed, fixed, scroll;
-  transition: background-color 0.35s var(--ease-in-out), color 0.25s var(--ease-in-out);
+  transition: background-color 0.24s var(--ease), color 0.2s var(--ease);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -66,27 +60,30 @@ button {
 }
 
 ::selection {
-  background: var(--c-primary-soft);
-  color: var(--c-primary);
+  background: var(--c-accent-soft);
+  color: var(--c-accent);
 }
 
 :focus-visible {
-  outline: 2px solid var(--c-primary);
+  outline: 1.5px solid var(--c-accent);
   outline-offset: 2px;
 }
 
-/* Subtle Custom Scrollbar */
+/* Quiet Scrollbar */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
+
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+
 ::-webkit-scrollbar-thumb {
   background: var(--c-border);
-  border-radius: var(--r-full);
+  border-radius: 3px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
   background: var(--c-text-3);
 }

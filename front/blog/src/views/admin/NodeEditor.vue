@@ -28,14 +28,14 @@
 
             <button
               type="button"
-              class="k-btn"
+              class="btn btn--sm"
               :class="{ 'is-active-meta': showMetaDrawer }"
               @click="showMetaDrawer = !showMetaDrawer"
             >
-              ⚙ 封面与摘要 {{ showMetaDrawer ? '▴' : '▾' }}
+              封面与摘要
             </button>
 
-            <button type="button" class="k-btn" :disabled="importing" @click="openImportPicker">
+            <button type="button" class="btn btn--sm" :disabled="importing" @click="openImportPicker">
               {{ importing ? '导入中...' : '导入文档' }}
             </button>
 
@@ -49,40 +49,39 @@
               <option :value="2">私密</option>
             </select>
 
-            <button type="button" class="k-btn k-btn--primary" :disabled="saving" @click="handleSave">
+            <button type="button" class="btn btn--primary btn--sm" :disabled="saving" @click="handleSave">
               {{ saving ? '保存中...' : '保存发布' }}
             </button>
 
-            <button v-if="form.id > 0" type="button" class="btn-del" @click="handleDelete">
+            <button v-if="form.id > 0" type="button" class="btn btn--danger btn--sm" @click="handleDelete">
               删除
             </button>
-            <button type="button" class="k-btn" title="关闭 (Esc)" @click="$router.back()">
+
+            <button type="button" class="btn btn--ghost btn--sm" title="关闭 (Esc)" @click="$router.back()">
               关闭
             </button>
           </div>
         </header>
 
-        <!-- Collapsible Cover, Summary & Pinned Settings Bar -->
+        <!-- Collapsible Cover & Summary Drawer -->
         <div v-if="showMetaDrawer" class="meta-drawer">
-          <div class="meta-drawer__col meta-drawer__col--cover">
-            <label class="ed-label">文章封面 (Cover URL)</label>
+          <div class="meta-drawer__col">
+            <label class="ed-label">文章封面 URL</label>
             <div class="cover-controls">
               <input
                 v-model="form.cover"
                 class="ed-input"
-                placeholder="https://... 或点击右侧上传 / 提取首图"
+                placeholder="https://... 或上传 / 提取首图"
               />
               <button
                 type="button"
-                class="k-btn"
+                class="btn btn--sm"
                 :disabled="uploadingCover"
                 @click="coverInputRef?.click()"
               >
-                {{ uploadingCover ? '上传中...' : '上传图片' }}
+                {{ uploadingCover ? '上传中...' : '上传' }}
               </button>
-              <button type="button" class="k-btn" @click="fillFirstImage">
-                取正文首图
-              </button>
+              <button type="button" class="btn btn--sm" @click="fillFirstImage">取首图</button>
             </div>
             <div v-if="form.cover" class="cover-preview">
               <img :src="form.cover" alt="cover preview" />
@@ -91,25 +90,25 @@
           </div>
 
           <div class="meta-drawer__col">
-            <label class="ed-label">导读摘要 (Summary · 留空自动提取前 140 字)</label>
+            <label class="ed-label">导读摘要（留空则自动提取）</label>
             <textarea
               v-model="form.summary"
               rows="2"
               class="ed-textarea"
-              placeholder="手写一句吸引人的文章导读摘要..."
+              placeholder="简要概括文章核心内容..."
             ></textarea>
 
             <div class="meta-switches">
               <label class="switch-item">
                 <input v-model="form.is_pinned" type="checkbox" />
-                <span>📌 首页置顶推荐</span>
+                <span>首页置顶</span>
               </label>
               <label class="switch-item">
                 <input v-model="form.is_commentable" type="checkbox" />
-                <span>💬 开启评论区</span>
+                <span>允许评论</span>
               </label>
               <label class="switch-item">
-                <span>导入模式：</span>
+                <span>导入模式</span>
                 <select v-model="importMode" class="ed-select">
                   <option value="replace">覆盖正文</option>
                   <option value="append">追加正文</option>
@@ -125,7 +124,7 @@
             :value="form.content"
             :plugins="plugins"
             :locale="zhHans"
-            placeholder="开始你的创作..."
+            placeholder="开始写作..."
             @change="handleChange"
             @upload="handleUploadImages"
           />
@@ -133,32 +132,28 @@
 
         <!-- Footer Attributes -->
         <footer class="editor-footer">
-          <div class="footer-group meta-counts">
-            <span>字数: {{ wordCount }}</span>
-            <span>行数: {{ lineCount }}</span>
+          <div class="footer-group meta-counts mono-num">
+            <span>{{ wordCount }} 字</span>
+            <span>{{ lineCount }} 行</span>
           </div>
 
           <div class="footer-group">
-            <label>URL 别名:</label>
-            <input v-model="form.slug" class="ed-input slug-input" placeholder="留空自动生成" />
+            <label>Slug</label>
+            <input v-model="form.slug" class="ed-input slug-input mono-num" placeholder="留空自动生成" />
           </div>
 
           <div class="footer-group">
-            <label>所属分类:</label>
+            <label>所属专栏</label>
             <select v-model.number="form.parent_id" class="ed-select">
               <option :value="0">/ (根目录)</option>
-              <option
-                v-for="folder in flattenedFolders"
-                :key="folder.id"
-                :value="folder.id"
-              >
+              <option v-for="folder in flattenedFolders" :key="folder.id" :value="folder.id">
                 {{ folder.label }}
               </option>
             </select>
           </div>
 
           <div class="footer-group">
-            <label>节点类型:</label>
+            <label>类型</label>
             <select v-model.number="form.type" class="ed-select">
               <option :value="1">普通文章</option>
               <option :value="2">分类专栏</option>
@@ -166,8 +161,8 @@
           </div>
 
           <div class="footer-group">
-            <label>排序权重:</label>
-            <input v-model.number="form.sort" type="number" class="ed-input sort-input" placeholder="0" />
+            <label>排序</label>
+            <input v-model.number="form.sort" type="number" class="ed-input sort-input mono-num" placeholder="0" />
           </div>
         </footer>
       </div>
@@ -229,10 +224,7 @@ const flatten = (nodes, depth = 0) => {
   nodes.forEach((node) => {
     if (node.type === 2 && node.id !== form.value.id) {
       const prefix = depth > 0 ? `${'  '.repeat(depth - 1)}└ ` : ''
-      result.push({
-        id: node.id,
-        label: prefix + node.title,
-      })
+      result.push({ id: node.id, label: prefix + node.title })
       if (node.children?.length) {
         result = result.concat(flatten(node.children, depth + 1))
       }
@@ -244,18 +236,14 @@ const flatten = (nodes, depth = 0) => {
 const flattenedFolders = computed(() => flatten(folders.value))
 
 const handleKeydown = (event) => {
-  if (event.key === 'Escape') {
-    router.back()
-  }
+  if (event.key === 'Escape') router.back()
 }
 
 const handleChange = (value) => {
   form.value.content = value
 }
 
-const openImportPicker = () => {
-  importInputRef.value?.click()
-}
+const openImportPicker = () => importInputRef.value?.click()
 
 function resolveUploadedUrl(rawUrl = '') {
   if (/^https?:\/\//i.test(rawUrl)) return rawUrl
@@ -285,7 +273,7 @@ function fillFirstImage() {
   const url = extractFirstImageUrl(form.value.content)
   if (url) {
     form.value.cover = url
-    proxy?.$toast?.add('已提取正文第一张图片作为封面', 'success')
+    proxy?.$toast?.add('已提取正文首图作为封面', 'success')
   } else {
     proxy?.$toast?.add('正文中未找到 Markdown 图片链接', 'warning')
   }
@@ -297,27 +285,16 @@ const appendImportedContent = (currentContent, importedContent) => {
 }
 
 const applyImportedMeta = (importedArticle) => {
-  if (!form.value.title.trim() && importedArticle.title) {
-    form.value.title = importedArticle.title
-  }
-  if (!form.value.slug.trim() && importedArticle.slug) {
-    form.value.slug = importedArticle.slug
-  }
-  if (!form.value.cover && importedArticle.cover) {
-    form.value.cover = importedArticle.cover
-  }
-  if (importedArticle.status?.toLowerCase() === 'draft') {
-    form.value.status = 1
-  }
-  if (importedArticle.visibility?.toLowerCase() === 'private') {
-    form.value.visibility = 2
-  }
+  if (!form.value.title.trim() && importedArticle.title) form.value.title = importedArticle.title
+  if (!form.value.slug.trim() && importedArticle.slug) form.value.slug = importedArticle.slug
+  if (!form.value.cover && importedArticle.cover) form.value.cover = importedArticle.cover
+  if (importedArticle.status?.toLowerCase() === 'draft') form.value.status = 1
+  if (importedArticle.visibility?.toLowerCase() === 'private') form.value.visibility = 2
 }
 
 const handleImportFile = async (event) => {
   const file = event.target.files?.[0]
   if (!file) return
-
   importing.value = true
   try {
     const importedArticle = await importBlogFile(file)
@@ -364,12 +341,11 @@ const handleSave = async () => {
     proxy?.$toast?.add('标题不能为空', 'error')
     return
   }
-
   saving.value = true
   try {
     const res = await upsertNode({ ...form.value })
     await loadNavTree(true)
-    proxy?.$toast?.add('保存成功 🐚', 'success')
+    proxy?.$toast?.add('保存成功', 'success')
     router.push(res.slug === 'home' ? '/' : `/n/${res.slug}`)
   } catch (error) {
     console.error(error)
@@ -402,13 +378,8 @@ onMounted(async () => {
   if (slug && slug !== 'new') {
     try {
       const data = await getNodeDetail(slug)
-      form.value = {
-        ...form.value,
-        ...data,
-      }
-      if (data.cover || data.is_pinned) {
-        showMetaDrawer.value = true
-      }
+      form.value = { ...form.value, ...data }
+      if (data.cover || data.is_pinned) showMetaDrawer.value = true
     } catch {
       proxy?.$toast?.add('加载文章失败', 'error')
     }
@@ -430,22 +401,20 @@ onUnmounted(() => {
   display: flex;
   justify-content: center;
   align-items: center;
-  background: rgba(12, 18, 28, 0.56);
-  backdrop-filter: blur(8px);
+  background: rgba(18, 16, 14, 0.56);
 }
 
 .editor-modal {
-  width: 94%;
-  max-width: 1260px;
+  width: 95%;
+  max-width: 1280px;
   height: 92vh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border-radius: var(--r-lg);
+  border-radius: var(--r-md);
   border: 1px solid var(--c-border);
-  background: var(--c-card);
-  box-shadow: var(--shadow-float);
-  animation: slide-in 0.25s var(--ease-out);
+  background: var(--c-surface);
+  box-shadow: var(--shadow-popover);
 }
 
 .editor-header {
@@ -455,7 +424,7 @@ onUnmounted(() => {
   gap: 16px;
   padding: 12px 20px;
   border-bottom: 1px solid var(--c-border);
-  background: var(--c-bg-soft);
+  background: var(--c-bg);
   flex-shrink: 0;
 }
 
@@ -466,8 +435,9 @@ onUnmounted(() => {
   outline: none;
   background: transparent;
   color: var(--c-text);
+  font-family: var(--font-serif);
   font-size: 21px;
-  font-weight: 800;
+  font-weight: 500;
 }
 
 .actions {
@@ -482,50 +452,43 @@ onUnmounted(() => {
 }
 
 .is-active-meta {
-  border-color: var(--c-primary);
-  color: var(--c-primary);
-  background: var(--c-primary-soft);
+  border-color: var(--c-accent);
+  color: var(--c-accent);
 }
 
 .ed-select,
 .ed-input,
 .ed-textarea {
   border: 1px solid var(--c-border);
-  background: var(--c-card);
+  background: var(--c-surface);
   color: var(--c-text);
   border-radius: var(--r-sm);
   outline: none;
-  font-size: 13px;
+  font-size: 12.5px;
 }
 
 .ed-select {
-  height: 34px;
-  padding: 0 10px;
-  border-radius: var(--r-full);
+  height: 28px;
+  padding: 0 8px;
 }
 
 .ed-input {
-  height: 34px;
-  padding: 0 12px;
+  height: 30px;
+  padding: 0 10px;
 }
 
 .ed-textarea {
   width: 100%;
-  padding: 8px 12px;
+  padding: 8px 10px;
   resize: vertical;
 }
 
-.btn-del {
-  height: 34px;
-  padding: 0 14px;
-  border-radius: var(--r-full);
-  background: var(--c-danger-soft);
-  color: var(--c-danger);
-  font-size: 13px;
-  font-weight: 700;
+.ed-select:focus,
+.ed-input:focus,
+.ed-textarea:focus {
+  border-color: var(--c-accent);
 }
 
-/* Metadata & Cover Drawer */
 .meta-drawer {
   display: grid;
   grid-template-columns: 1.1fr 1fr;
@@ -544,8 +507,7 @@ onUnmounted(() => {
 
 .ed-label {
   font-size: 12px;
-  font-weight: 700;
-  color: var(--c-text-2);
+  color: var(--c-text-3);
 }
 
 .cover-controls {
@@ -564,10 +526,10 @@ onUnmounted(() => {
 }
 
 .cover-preview img {
-  height: 54px;
-  width: 96px;
+  height: 50px;
+  width: 88px;
   object-fit: cover;
-  border-radius: 6px;
+  border-radius: var(--r-xs);
   border: 1px solid var(--c-border);
 }
 
@@ -581,7 +543,6 @@ onUnmounted(() => {
   align-items: center;
   flex-wrap: wrap;
   gap: 16px;
-  margin-top: 2px;
   font-size: 12.5px;
   color: var(--c-text-2);
 }
@@ -591,14 +552,12 @@ onUnmounted(() => {
   align-items: center;
   gap: 6px;
   cursor: pointer;
-  font-weight: 600;
 }
 
 .switch-item input {
-  accent-color: var(--c-primary);
+  accent-color: var(--c-accent);
 }
 
-/* Editor Main */
 .editor-main {
   flex: 1;
   overflow: hidden;
@@ -613,15 +572,14 @@ onUnmounted(() => {
   gap: 18px;
   padding: 10px 20px;
   border-top: 1px solid var(--c-border);
-  background: var(--c-bg-soft);
+  background: var(--c-bg);
   flex-shrink: 0;
-  font-size: 12.5px;
+  font-size: 12px;
 }
 
 .meta-counts {
   display: flex;
   gap: 12px;
-  font-family: var(--font-mono);
   color: var(--c-text-3);
 }
 
@@ -632,8 +590,7 @@ onUnmounted(() => {
 }
 
 .footer-group label {
-  font-weight: 700;
-  color: var(--c-text-2);
+  color: var(--c-text-3);
 }
 
 .slug-input {
@@ -647,7 +604,7 @@ onUnmounted(() => {
 :deep(.bytemd) {
   height: 100% !important;
   border: none;
-  background: var(--c-card);
+  background: var(--c-surface);
   color: var(--c-text);
 }
 
@@ -668,7 +625,7 @@ onUnmounted(() => {
 :deep(.bytemd-editor),
 :deep(.bytemd-preview),
 :deep(.bytemd-editor .CodeMirror) {
-  background: var(--c-card);
+  background: var(--c-surface);
   color: var(--c-text);
 }
 

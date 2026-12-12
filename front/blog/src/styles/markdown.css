@@ -1,8 +1,8 @@
-/* Koharu-inspired Markdown Prose & macOS Code Blocks */
+/* Editorial Markdown Prose & Quiet Code Frames */
 .md-prose {
   color: var(--c-text);
-  font-size: 16px;
-  line-height: 1.85;
+  font-size: 16.5px;
+  line-height: 1.9;
   word-break: break-word;
 }
 
@@ -11,153 +11,141 @@
 }
 
 .md-prose p {
-  margin: 1.05em 0;
+  margin: 1.15em 0;
+}
+
+.md-prose strong {
+  font-weight: 600;
+  color: var(--c-text);
 }
 
 .md-prose h1,
 .md-prose h2,
 .md-prose h3,
 .md-prose h4 {
+  font-family: var(--font-serif);
   color: var(--c-text);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.35;
+  letter-spacing: -0.01em;
   scroll-margin-top: 84px;
 }
 
 .md-prose h1 {
   font-size: 28px;
-  margin: 1.8em 0 0.8em;
+  margin: 2em 0 0.85em;
   padding-bottom: 0.35em;
-  border-bottom: 1px dashed var(--c-border);
+  border-bottom: 1px solid var(--c-border);
 }
 
 .md-prose h2 {
-  position: relative;
-  font-size: 22px;
-  margin: 1.9em 0 0.8em;
-  padding-left: 14px;
-}
-
-.md-prose h2::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0.18em;
-  bottom: 0.18em;
-  width: 4px;
-  border-radius: 4px;
-  background: var(--c-primary-grad);
+  font-size: 23px;
+  margin: 2.1em 0 0.75em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--c-border-soft);
 }
 
 .md-prose h3 {
-  position: relative;
-  font-size: 18.5px;
-  margin: 1.5em 0 0.65em;
-}
-
-.md-prose h3::before {
-  content: '#';
-  margin-right: 7px;
-  color: var(--c-primary);
-  font-weight: 800;
+  font-size: 19px;
+  margin: 1.7em 0 0.6em;
 }
 
 .md-prose h4 {
-  font-size: 16.5px;
-  margin: 1.3em 0 0.5em;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+  margin: 1.4em 0 0.5em;
 }
 
 .md-prose :is(h2, h3, h4) .md-anchor {
-  margin-left: 6px;
+  margin-left: 8px;
   opacity: 0;
-  color: var(--c-primary);
-  font-size: 0.82em;
-  font-weight: 600;
-  transform: translateX(-4px);
-  display: inline-block;
-  transition: opacity var(--dur-fast), transform var(--dur-fast);
+  color: var(--c-text-3);
+  font-family: var(--font-mono);
+  font-size: 0.72em;
+  font-weight: 400;
+  transition: opacity var(--dur-fast), color var(--dur-fast);
 }
 
 .md-prose :is(h2, h3, h4):hover .md-anchor {
-  opacity: 0.85;
-  transform: none;
+  opacity: 1;
 }
 
-.md-prose :target {
-  animation: flash-target 1.4s ease-out;
-  border-radius: 4px;
+.md-prose :is(h2, h3, h4) .md-anchor:hover {
+  color: var(--c-accent);
 }
 
-/* Growing Underline Links */
+/* Understated Editorial Links */
 .md-prose a:not(.md-anchor) {
-  color: var(--c-primary);
-  font-weight: 500;
-  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat;
-  padding-bottom: 1px;
-  transition: background-size var(--dur) var(--ease-out), color var(--dur-fast);
+  color: var(--c-accent);
+  text-decoration: underline;
+  text-decoration-color: var(--c-accent-border);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  transition: text-decoration-color var(--dur-fast), color var(--dur-fast);
 }
 
 .md-prose a:not(.md-anchor):hover {
-  color: var(--c-primary-hover);
-  background-size: 100% 1.5px;
+  color: var(--c-accent-hover);
+  text-decoration-color: currentColor;
 }
 
-/* Lists with Custom Accent Markers */
+/* Lists */
 .md-prose ul,
 .md-prose ol {
-  margin: 1em 0;
-  padding-left: 1.6em;
+  margin: 1.1em 0;
+  padding-left: 1.5em;
 }
 
 .md-prose li {
-  margin: 0.4em 0;
+  margin: 0.45em 0;
 }
 
 .md-prose ul > li::marker {
-  color: var(--c-primary);
+  color: var(--c-text-3);
 }
 
 .md-prose ol > li::marker {
-  color: var(--c-primary);
-  font-weight: 700;
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  color: var(--c-text-3);
 }
 
 /* Blockquote */
 .md-prose blockquote {
-  margin: 1.3em 0;
-  padding: 14px 18px;
-  background: var(--c-bg-soft);
-  border-left: 4px solid var(--c-sea);
-  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  margin: 1.5em 0;
+  padding: 2px 0 2px 20px;
+  border-left: 2px solid var(--c-accent);
   color: var(--c-text-2);
 }
 
 .md-prose blockquote > :first-child {
   margin-top: 0;
 }
+
 .md-prose blockquote > :last-child {
   margin-bottom: 0;
 }
 
 /* Inline Code */
 .md-prose :not(pre) > code {
-  padding: 0.16em 0.45em;
+  padding: 0.14em 0.42em;
   margin: 0 2px;
-  border-radius: 6px;
-  background: var(--c-primary-soft);
-  color: var(--c-primary);
+  border-radius: var(--r-xs);
+  background: var(--c-bg-soft);
+  border: 1px solid var(--c-border-soft);
+  color: var(--c-text);
   font-family: var(--font-mono);
-  font-size: 0.88em;
+  font-size: 0.84em;
 }
 
-/* macOS Window Code Block */
+/* Clean Studio Code Frame (No macOS traffic lights) */
 .md-code-block {
   position: relative;
-  margin: 1.4em 0;
+  margin: 1.6em 0;
   border-radius: var(--r-md);
   background: var(--c-code-bg);
   border: 1px solid var(--c-code-border);
-  box-shadow: 0 10px 26px -8px rgba(15, 12, 10, 0.25);
   overflow: hidden;
 }
 
@@ -165,36 +153,21 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 38px;
-  padding: 0 14px;
+  height: 36px;
+  padding: 0 16px;
   background: var(--c-code-header);
   border-bottom: 1px solid var(--c-code-border);
   user-select: none;
 }
 
-.md-code-dots {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.md-code-dots span {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-}
-.md-code-dots span:nth-child(1) { background: #ff5f56; }
-.md-code-dots span:nth-child(2) { background: #ffbd2e; }
-.md-code-dots span:nth-child(3) { background: #27c93f; }
-
 .md-code-lang {
-  margin-left: 10px;
   font-family: var(--font-mono);
-  font-size: 11.5px;
-  font-weight: 600;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: rgba(235, 228, 216, 0.62);
+  letter-spacing: 0.1em;
+  color: var(--c-code-muted);
 }
 
 .md-code-actions {
@@ -206,25 +179,24 @@
 .md-code-copy {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  height: 26px;
-  padding: 0 10px;
-  border-radius: var(--r-full);
-  font-size: 11.5px;
-  font-weight: 600;
-  color: rgba(235, 228, 216, 0.78);
-  background: rgba(255, 255, 255, 0.06);
-  transition: background-color var(--dur-fast), color var(--dur-fast), transform var(--dur-fast);
+  height: 24px;
+  padding: 0 9px;
+  border-radius: var(--r-xs);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--c-code-muted);
+  border: 1px solid transparent;
+  transition: color var(--dur-fast), border-color var(--dur-fast), background-color var(--dur-fast);
 }
 
 .md-code-copy:hover {
-  background: rgba(255, 255, 255, 0.14);
-  color: #fff;
+  color: var(--c-code-text);
+  border-color: var(--c-code-border);
+  background: rgba(255, 255, 255, 0.04);
 }
 
 .md-code-copy.is-copied {
-  background: var(--c-sea);
-  color: #fff;
+  color: #b7d3c5;
 }
 
 .md-code-body {
@@ -243,15 +215,15 @@
   background: transparent !important;
   padding: 0 !important;
   font-family: var(--font-mono);
-  font-size: 13.5px;
+  font-size: 13.2px;
   line-height: 1.72;
   color: var(--c-code-text);
   white-space: pre;
 }
 
-/* Collapsible Long Code Block (Fixed: only applied when content > 360px!) */
+/* Collapsible Long Code Block */
 .md-code-block.is-collapsed .md-code-body {
-  max-height: 300px;
+  max-height: 320px;
   overflow: hidden;
 }
 
@@ -263,7 +235,7 @@
   display: flex;
   justify-content: center;
   align-items: flex-end;
-  padding: 12px 0;
+  padding: 10px 0;
   background: var(--c-code-header);
   border-top: 1px solid var(--c-code-border);
 }
@@ -273,38 +245,34 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: 84px;
+  height: 80px;
   border-top: none;
-  background: linear-gradient(180deg, transparent 0%, var(--c-code-bg) 78%);
+  background: linear-gradient(180deg, transparent 0%, var(--c-code-bg) 80%);
 }
 
 .md-code-expand-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 28px;
-  padding: 0 14px;
-  border-radius: var(--r-full);
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 600;
-  backdrop-filter: blur(6px);
-  transition: background-color var(--dur-fast), transform var(--dur-fast);
+  height: 26px;
+  padding: 0 12px;
+  border-radius: var(--r-xs);
+  border: 1px solid var(--c-code-border);
+  background: var(--c-code-header);
+  color: var(--c-code-text);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  transition: border-color var(--dur-fast), color var(--dur-fast);
 }
 
 .md-code-expand-btn:hover {
-  background: var(--c-primary);
-  border-color: var(--c-primary);
+  border-color: var(--c-code-muted);
 }
 
 /* Tables */
 .md-prose table {
   width: 100%;
-  margin: 1.4em 0;
+  margin: 1.6em 0;
   border-collapse: collapse;
-  font-size: 14.5px;
+  font-size: 14px;
   display: block;
   overflow-x: auto;
 }
@@ -317,30 +285,32 @@
 }
 
 .md-prose th {
-  background: var(--c-bg-soft);
-  font-weight: 700;
-  color: var(--c-text);
-}
-
-.md-prose tr:hover td {
-  background: rgba(200, 100, 40, 0.03);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c-text-3);
+  border-bottom: 1px solid var(--c-text-3);
 }
 
 /* Images */
 .md-prose img {
-  margin: 1.5em auto;
+  margin: 1.8em auto;
   border-radius: var(--r-sm);
   border: 1px solid var(--c-border-soft);
   cursor: zoom-in;
-  transition: transform var(--dur) var(--ease-out), box-shadow var(--dur);
-}
-
-.md-prose img:hover {
-  box-shadow: var(--shadow-float);
 }
 
 .md-prose hr {
-  margin: 2em 0;
+  margin: 2.4em 0;
   border: none;
-  border-top: 1px dashed var(--c-border);
+  border-top: 1px solid var(--c-border);
+}
+
+/* KaTeX Display Math Scroll Safety */
+.md-prose .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 4px 0;
 }

@@ -1,131 +1,137 @@
 <template>
-  <div class="vinyl-card">
-    <div class="vinyl-top">
-      <div class="vinyl-disc" :class="{ 'is-spinning': isPlaying }">
-        <img
-          :src="currentTrack?.cover || '/favicon.png'"
-          alt="album cover"
-          class="vinyl-cover"
-        />
-        <span class="vinyl-hole"></span>
+  <div class="audio-strip">
+    <div class="audio-head">
+      <span class="audio-eyebrow">AUDIO</span>
+      <span v-if="vipActive" class="audio-vip mono-num">VIP</span>
+    </div>
+
+    <div class="audio-main">
+      <img
+        :src="currentTrack?.cover || '/favicon.png'"
+        alt=""
+        class="audio-cover"
+      />
+
+      <div class="audio-info">
+        <div class="audio-title" :title="displayTitle">{{ displayTitle }}</div>
+        <div class="audio-artist">{{ displayArtist }}</div>
       </div>
 
-      <div class="vinyl-meta">
-        <div class="vinyl-title-row">
-          <strong class="vinyl-title" :title="displayTitle">{{ displayTitle }}</strong>
-          <div v-if="isPlaying" class="eq-bars" aria-hidden="true">
-            <span></span><span></span><span></span>
-          </div>
-        </div>
-        <p class="vinyl-artist">{{ displayArtist }}</p>
+      <div class="audio-controls">
+        <button type="button" title="上一首" aria-label="上一首" @click="prevTrack">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor">
+            <path d="M6 6h2v12H6zm3.5 6 8.5 6V6z" />
+          </svg>
+        </button>
 
-        <div class="vinyl-controls">
-          <button type="button" title="上一首" @click="prevTrack">⏮</button>
-          <button
-            type="button"
-            class="vinyl-play-btn"
-            :title="isPlaying ? '暂停' : '播放'"
-            @click="togglePlay"
-          >
-            {{ isPlaying ? '❚❚' : '▶' }}
-          </button>
-          <button type="button" title="下一首" @click="nextTrack">⏭</button>
-          <button
-            type="button"
-            class="vinyl-ambient-btn"
-            :class="{ 'is-active': isAmbientMode && isPlaying }"
-            title="海浪白噪音伴读"
-            @click="toggleAmbient"
-          >
-            🌊
-          </button>
-          <button
-            type="button"
-            title="展开歌单 / 更换 QQ 歌单"
-            @click="showDrawer = !showDrawer"
-          >
-            ☰
-          </button>
-        </div>
+        <button
+          type="button"
+          class="audio-play"
+          :title="isPlaying ? '暂停' : '播放'"
+          :aria-label="isPlaying ? '暂停' : '播放'"
+          @click="togglePlay"
+        >
+          <svg v-if="isPlaying" viewBox="0 0 24 24" width="13" height="13" fill="currentColor">
+            <path d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z" />
+          </svg>
+          <svg v-else viewBox="0 0 24 24" width="13" height="13" fill="currentColor">
+            <path d="M8 5.5v13l11-6.5z" />
+          </svg>
+        </button>
+
+        <button type="button" title="下一首" aria-label="下一首" @click="nextTrack">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor">
+            <path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z" />
+          </svg>
+        </button>
       </div>
     </div>
 
-    <!-- Interactive Playback Progress Bar -->
-    <div v-if="currentTrack && !isAmbientMode" class="vinyl-progress-wrap">
-      <div class="vinyl-progress-bar" @click="onSeekClick">
-        <div class="vinyl-progress-fill" :style="{ width: `${progressPercent}%` }"></div>
+    <!-- Thin Seek Bar -->
+    <div v-if="currentTrack && !isAmbientMode" class="audio-seek">
+      <div class="audio-track" @click="onSeekClick">
+        <div class="audio-fill" :style="{ width: `${progressPercent}%` }"></div>
       </div>
-      <div class="vinyl-time-row">
+      <div class="audio-time mono-num">
         <span>{{ formatClock(currentTime) }}</span>
         <span>{{ formatClock(duration || currentTrack.duration || 0) }}</span>
       </div>
     </div>
 
+    <div class="audio-foot">
+      <button
+        type="button"
+        class="audio-foot-btn"
+        :class="{ 'is-active': isAmbientMode && isPlaying }"
+        @click="toggleAmbient"
+      >
+        白噪音
+      </button>
+      <span class="audio-dot">·</span>
+      <button type="button" class="audio-foot-btn" @click="showDrawer = !showDrawer">
+        {{ showDrawer ? '收起歌单' : '歌单' }}
+      </button>
+      <template v-if="currentTrack?.qq_link">
+        <span class="audio-dot">·</span>
+        <a :href="currentTrack.qq_link" target="_blank" rel="noopener noreferrer" class="audio-foot-btn">
+          原曲 ↗
+        </a>
+      </template>
+    </div>
+
     <button
       v-if="userStore.isGod && vipExpired"
       type="button"
-      class="vip-expired-banner"
+      class="vip-expired"
       @click="openVipUpdate"
     >
-      ⚠ QQ 音乐 VIP 凭证已过期，点击更新 Cookie
+      QQ 音乐 VIP 凭证已过期，点击更新
     </button>
 
-    <p v-if="statusHint" class="vinyl-hint">{{ statusHint }}</p>
+    <p v-if="statusHint" class="audio-hint">{{ statusHint }}</p>
 
-    <div v-if="currentTrack?.qq_link || vipActive" class="vinyl-qq-row">
-      <span>
-        <em v-if="vipActive" class="vip-badge">👑 VIP</em>
-        {{ playlistName }}
-      </span>
-      <a v-if="currentTrack?.qq_link" :href="currentTrack.qq_link" target="_blank" rel="noopener noreferrer">
-        QQ 音乐 ↗
-      </a>
-    </div>
+    <!-- Collapsible Playlist & Admin VIP Config -->
+    <div v-if="showDrawer" class="audio-drawer">
+      <form class="sync-form" @submit.prevent="syncCustomPlaylist">
+        <input v-model="customIdInput" placeholder="QQ 音乐歌单 ID" />
+        <button type="submit" :disabled="loading">{{ loading ? '...' : '同步' }}</button>
+      </form>
 
-    <Transition name="fade-drop">
-      <div v-if="showDrawer" class="vinyl-drawer">
-        <form class="qq-sync-form" @submit.prevent="syncCustomPlaylist">
-          <input v-model="customIdInput" placeholder="输入 QQ 音乐歌单 ID..." />
-          <button type="submit" :disabled="loading">{{ loading ? '...' : '同步' }}</button>
-        </form>
-
-        <!-- Admin Only: Bind QQ Music VIP Cookie -->
-        <div v-if="userStore.isGod" class="vip-auth-box">
-          <div class="vip-auth-hd">
-            <span>{{ vipActive ? '👑 已绑定 QQ 音乐会员' : '🔑 绑定我的 QQ 音乐 VIP' }}</span>
-            <button type="button" @click="showVipForm = !showVipForm">
-              {{ showVipForm ? '收起' : '设置 Cookie' }}
+      <div v-if="userStore.isGod" class="vip-box">
+        <div class="vip-box__hd">
+          <span>{{ vipActive ? '已绑定 QQ 音乐 VIP' : '绑定 QQ 音乐 VIP' }}</span>
+          <button type="button" @click="showVipForm = !showVipForm">
+            {{ showVipForm ? '收起' : '配置' }}
+          </button>
+        </div>
+        <div v-if="showVipForm" class="vip-box__form">
+          <textarea
+            v-model="vipCookieInput"
+            rows="2"
+            placeholder="粘贴 y.qq.com 请求头 Cookie..."
+          ></textarea>
+          <div class="vip-box__btns">
+            <button v-if="vipActive" type="button" class="vip-clear" @click="clearVip">清除</button>
+            <button type="button" class="vip-save" :disabled="savingVip" @click="saveVip">
+              {{ savingVip ? '保存中...' : '保存' }}
             </button>
           </div>
-          <div v-if="showVipForm" class="vip-auth-form">
-            <textarea
-              v-model="vipCookieInput"
-              rows="2"
-              placeholder="在 y.qq.com 登录后，F12 复制请求头中的 Cookie 粘贴到此处..."
-            ></textarea>
-            <div class="vip-auth-btns">
-              <button v-if="vipActive" type="button" class="btn-clear" @click="clearVip">清除</button>
-              <button type="button" class="btn-save" :disabled="savingVip" @click="saveVip">
-                {{ savingVip ? '保存中...' : '保存并解锁 VIP' }}
-              </button>
-            </div>
-          </div>
         </div>
-
-        <ul v-if="tracks.length" class="track-list">
-          <li
-            v-for="(t, idx) in tracks"
-            :key="t.mid"
-            :class="{ 'is-active': idx === currentIndex && !isAmbientMode }"
-            @click="playTrack(idx)"
-          >
-            <span class="t-idx">{{ idx + 1 }}</span>
-            <span class="t-name">{{ t.title }}</span>
-            <span v-if="t.is_vip" class="t-vip">VIP</span>
-          </li>
-        </ul>
       </div>
-    </Transition>
+
+      <ul v-if="tracks.length" class="track-list">
+        <li
+          v-for="(t, idx) in tracks"
+          :key="t.mid"
+          :class="{ 'is-active': idx === currentIndex && !isAmbientMode }"
+          @click="playTrack(idx)"
+        >
+          <span class="t-idx mono-num">{{ String(idx + 1).padStart(2, '0') }}</span>
+          <span class="t-name">{{ t.title }}</span>
+          <span v-if="t.is_vip" class="t-vip mono-num">VIP</span>
+        </li>
+      </ul>
+    </div>
   </div>
 </template>
 
@@ -140,7 +146,6 @@ const userStore = useUserStore()
 
 const {
   playlistId,
-  playlistName,
   vipActive,
   vipExpired,
   tracks,
@@ -200,7 +205,7 @@ async function saveVip() {
     vipCookieInput.value = ''
     showVipForm.value = false
     await loadPlaylist(customIdInput.value.trim())
-    proxy?.$toast?.add('QQ 音乐 VIP 凭证已保存并刷新歌单 👑', 'success')
+    proxy?.$toast?.add('VIP 凭证已保存并刷新歌单', 'success')
   } catch {
     proxy?.$toast?.add('保存失败，请检查登录状态', 'error')
   } finally {
@@ -217,13 +222,13 @@ async function clearVip() {
 }
 
 const displayTitle = computed(() => {
-  if (isAmbientMode.value && isPlaying.value) return '潮汐海浪白噪音'
-  return currentTrack.value?.title || 'QQ 音乐 · 潮汐电台'
+  if (isAmbientMode.value && isPlaying.value) return '白噪音伴读'
+  return currentTrack.value?.title || '伴读歌单'
 })
 
 const displayArtist = computed(() => {
   if (isAmbientMode.value && isPlaying.value) return 'Web Audio 实时合成'
-  return currentTrack.value?.artist || '点击 ▶ 播放或切换海浪声'
+  return currentTrack.value?.artist || '点击播放或开启白噪音'
 })
 
 function syncCustomPlaylist() {
@@ -239,276 +244,291 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.vinyl-card {
-  width: 100%;
-  margin-top: 14px;
-  padding: 11px 12px;
-  border-radius: var(--r-md);
-  background: var(--c-bg-soft);
-  border: 1px solid var(--c-border-soft);
-  text-align: left;
+.audio-strip {
+  padding-top: 20px;
+  border-top: 1px solid var(--c-border);
 }
 
-.vinyl-top {
+.audio-head {
   display: flex;
   align-items: center;
-  gap: 11px;
+  justify-content: space-between;
+  margin-bottom: 12px;
 }
 
-.vinyl-disc {
-  position: relative;
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  background: radial-gradient(circle, #2a241f 45%, #111 100%);
-  padding: 6px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
-  animation: vinyl-spin 10s linear infinite;
-  animation-play-state: paused;
+.audio-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: var(--c-text-3);
 }
 
-.vinyl-disc.is-spinning {
-  animation-play-state: running;
+.audio-vip {
+  font-size: 10px;
+  color: var(--c-accent);
+  letter-spacing: 0.06em;
 }
 
-@keyframes vinyl-spin {
-  to {
-    transform: rotate(360deg);
-  }
+.audio-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
-.vinyl-cover {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
+.audio-cover {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--r-xs);
   object-fit: cover;
+  border: 1px solid var(--c-border-soft);
+  flex-shrink: 0;
 }
 
-.vinyl-hole {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  background: var(--c-bg-soft);
-  border: 2px solid #222;
-}
-
-.vinyl-meta {
+.audio-info {
   flex: 1;
   min-width: 0;
 }
 
-.vinyl-title-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-
-.vinyl-title {
-  font-size: 12.5px;
-  font-weight: 700;
+.audio-title {
+  font-size: 13px;
+  font-weight: 500;
   color: var(--c-text);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.eq-bars {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 12px;
-  flex-shrink: 0;
-}
-
-.eq-bars span {
-  width: 2.5px;
-  background: var(--c-primary);
-  border-radius: 2px;
-  animation: eq-bounce 0.8s ease-in-out infinite alternate;
-}
-.eq-bars span:nth-child(2) { animation-delay: 0.2s; }
-.eq-bars span:nth-child(3) { animation-delay: 0.4s; }
-
-@keyframes eq-bounce {
-  from { height: 3px; }
-  to   { height: 12px; }
-}
-
-.vinyl-artist {
-  font-size: 11px;
+.audio-artist {
+  font-size: 11.5px;
   color: var(--c-text-3);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  margin-top: 1px;
 }
 
-.vinyl-controls {
+.audio-controls {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-top: 6px;
+  gap: 2px;
+  flex-shrink: 0;
 }
 
-.vinyl-controls button {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  font-size: 11px;
+.audio-controls button {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--r-xs);
   color: var(--c-text-2);
   display: grid;
   place-items: center;
-  transition: background-color var(--dur-fast), color var(--dur-fast);
+  transition: color var(--dur-fast), background-color var(--dur-fast);
 }
 
-.vinyl-controls button:hover {
-  background: var(--c-primary-soft);
-  color: var(--c-primary);
+.audio-controls button:hover {
+  color: var(--c-text);
+  background: var(--c-bg-hover);
 }
 
-.vinyl-play-btn {
-  background: var(--c-primary-grad) !important;
-  color: #fff !important;
-  font-size: 10px !important;
+.audio-play {
+  border: 1px solid var(--c-border) !important;
+  color: var(--c-text) !important;
 }
 
-.vinyl-ambient-btn.is-active {
-  background: var(--c-sea-soft);
-  color: var(--c-sea);
+.audio-play:hover {
+  border-color: var(--c-accent) !important;
+  color: var(--c-accent) !important;
 }
 
-.vinyl-hint {
-  margin-top: 7px;
-  font-size: 11px;
-  color: var(--c-primary);
-  line-height: 1.4;
+.audio-seek {
+  margin-top: 10px;
 }
 
-.vinyl-progress-wrap {
-  margin-top: 8px;
-}
-
-.vinyl-progress-bar {
-  height: 4px;
-  border-radius: var(--r-full);
+.audio-track {
+  height: 2px;
   background: var(--c-border);
-  overflow: hidden;
   cursor: pointer;
+  overflow: hidden;
 }
 
-.vinyl-progress-fill {
+.audio-fill {
   height: 100%;
-  background: var(--c-primary-grad);
-  border-radius: var(--r-full);
+  background: var(--c-accent);
   transition: width 0.2s linear;
 }
 
-.vinyl-time-row {
+.audio-time {
   display: flex;
   justify-content: space-between;
-  margin-top: 3px;
-  font-family: var(--font-mono);
-  font-size: 10px;
+  margin-top: 4px;
+  font-size: 10.5px;
   color: var(--c-text-3);
 }
 
-.vinyl-qq-row {
-  margin-top: 7px;
-  padding-top: 6px;
-  border-top: 1px dashed var(--c-border);
+.audio-foot {
+  margin-top: 10px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 6px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--c-text-3);
 }
 
-.vinyl-qq-row span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.audio-foot-btn {
+  color: var(--c-text-3);
+  transition: color var(--dur-fast);
 }
 
-.vinyl-qq-row a {
-  color: var(--c-sea);
-  font-weight: 700;
-  flex-shrink: 0;
-}
-.vinyl-qq-row a:hover {
-  text-decoration: underline;
+.audio-foot-btn:hover,
+.audio-foot-btn.is-active {
+  color: var(--c-accent);
 }
 
-.vinyl-drawer {
-  margin-top: 10px;
-  padding-top: 8px;
-  border-top: 1px dashed var(--c-border);
+.audio-dot {
+  opacity: 0.45;
 }
 
-.qq-sync-form {
+.vip-expired {
+  width: 100%;
+  margin-top: 8px;
+  padding: 6px 8px;
+  border-radius: var(--r-xs);
+  background: var(--c-danger-soft);
+  color: var(--c-danger);
+  font-size: 11.5px;
+  text-align: left;
+}
+
+.audio-hint {
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: var(--c-text-3);
+}
+
+.audio-drawer {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--c-border-soft);
+}
+
+.sync-form {
   display: flex;
-  gap: 5px;
-  margin-bottom: 8px;
+  gap: 6px;
+  margin-bottom: 10px;
 }
 
-.qq-sync-form input {
+.sync-form input {
   flex: 1;
   min-width: 0;
-  height: 26px;
+  height: 28px;
   padding: 0 8px;
-  border-radius: 6px;
+  border-radius: var(--r-xs);
   border: 1px solid var(--c-border);
-  background: var(--c-card);
+  background: var(--c-surface);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  outline: none;
+}
+
+.sync-form input:focus {
+  border-color: var(--c-accent);
+}
+
+.sync-form button {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--r-xs);
+  border: 1px solid var(--c-border);
+  font-size: 11.5px;
+  color: var(--c-text-2);
+}
+
+.sync-form button:hover {
+  border-color: var(--c-text-2);
+  color: var(--c-text);
+}
+
+.vip-box {
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--c-border-soft);
+  border-radius: var(--r-xs);
   font-size: 11.5px;
 }
 
-.qq-sync-form button {
-  height: 26px;
-  padding: 0 9px;
-  border-radius: 6px;
-  background: var(--c-primary);
-  color: #fff;
-  font-size: 11px;
-  font-weight: 700;
+.vip-box__hd {
+  display: flex;
+  justify-content: space-between;
+  color: var(--c-text-2);
+}
+
+.vip-box__hd button {
+  color: var(--c-accent);
+}
+
+.vip-box__form {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vip-box__form textarea {
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: var(--r-xs);
+  border: 1px solid var(--c-border);
+  background: var(--c-surface);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  resize: vertical;
+  outline: none;
+}
+
+.vip-box__btns {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.vip-clear {
+  color: var(--c-danger);
+}
+
+.vip-save {
+  color: var(--c-accent);
+  font-weight: 500;
 }
 
 .track-list {
   list-style: none;
-  max-height: 148px;
+  max-height: 160px;
   overflow-y: auto;
-  display: grid;
-  gap: 2px;
 }
 
 .track-list li {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 6px;
-  border-radius: 6px;
-  font-size: 11.5px;
+  gap: 8px;
+  padding: 5px 4px;
+  border-bottom: 1px solid var(--c-border-soft);
+  font-size: 12px;
   color: var(--c-text-2);
   cursor: pointer;
 }
 
+.track-list li:last-child {
+  border-bottom: none;
+}
+
 .track-list li:hover,
 .track-list li.is-active {
-  background: var(--c-primary-soft);
-  color: var(--c-primary);
-  font-weight: 700;
+  color: var(--c-accent);
 }
 
 .t-idx {
-  font-family: var(--font-mono);
   font-size: 10.5px;
-  opacity: 0.65;
-  width: 16px;
+  color: var(--c-text-3);
+  width: 18px;
+  flex-shrink: 0;
 }
 
 .t-name {
@@ -521,89 +541,6 @@ onMounted(() => {
 
 .t-vip {
   font-size: 9.5px;
-  padding: 1px 4px;
-  border-radius: 4px;
-  background: rgba(200, 100, 40, 0.15);
-  color: var(--c-primary);
-}
-
-.vip-badge {
-  font-style: normal;
-  font-size: 10px;
-  font-weight: 800;
-  color: var(--c-primary);
-  margin-right: 4px;
-}
-
-.vip-expired-banner {
-  width: 100%;
-  margin-top: 7px;
-  padding: 5px 8px;
-  border-radius: 6px;
-  background: var(--c-danger-soft);
-  color: var(--c-danger);
-  font-size: 11px;
-  font-weight: 700;
-  text-align: center;
-}
-
-.vip-auth-box {
-  margin-bottom: 8px;
-  padding: 7px 8px;
-  border-radius: 6px;
-  background: var(--c-card);
-  border: 1px dashed var(--c-border);
-  font-size: 11px;
-}
-
-.vip-auth-hd {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  color: var(--c-text-2);
-  font-weight: 700;
-}
-
-.vip-auth-hd button {
-  color: var(--c-primary);
-  font-weight: 700;
-}
-
-.vip-auth-form {
-  margin-top: 6px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.vip-auth-form textarea {
-  width: 100%;
-  padding: 5px 7px;
-  border-radius: 6px;
-  border: 1px solid var(--c-border);
-  background: var(--c-bg);
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  resize: vertical;
-}
-
-.vip-auth-btns {
-  display: flex;
-  justify-content: flex-end;
-  gap: 6px;
-}
-
-.btn-clear {
-  padding: 3px 8px;
-  border-radius: 5px;
-  color: var(--c-danger);
-}
-
-.btn-save {
-  padding: 3px 9px;
-  border-radius: 5px;
-  background: var(--c-primary);
-  color: #fff;
-  font-weight: 700;
+  color: var(--c-text-3);
 }
 </style>

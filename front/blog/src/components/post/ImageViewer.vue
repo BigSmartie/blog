@@ -35,30 +35,12 @@ const maskRef = ref(null)
 
 async function open(originImgEl) {
   if (!originImgEl?.src) return
-  const fromRect = originImgEl.getBoundingClientRect()
   currentSrc.value = originImgEl.src
   currentAlt.value = originImgEl.alt || ''
   scale.value = 1
   visible.value = true
-
   await nextTick()
-  if (!imgRef.value || !maskRef.value) return
-
-  const toRect = imgRef.value.getBoundingClientRect()
-  if (toRect.width > 0) {
-    const dx = fromRect.left + fromRect.width / 2 - (toRect.left + toRect.width / 2)
-    const dy = fromRect.top + fromRect.height / 2 - (toRect.top + toRect.height / 2)
-    const s = Math.max(0.15, fromRect.width / toRect.width)
-
-    imgRef.value.animate(
-      [
-        { transform: `translate(${dx}px, ${dy}px) scale(${s})` },
-        { transform: 'translate(0, 0) scale(1)' },
-      ],
-      { duration: 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
-    )
-  }
-  maskRef.value.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240 })
+  maskRef.value?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180 })
 }
 
 function close() {
@@ -89,8 +71,7 @@ defineExpose({ open, close })
   position: fixed;
   inset: 0;
   z-index: 600;
-  background: rgba(10, 14, 22, 0.85);
-  backdrop-filter: blur(8px);
+  background: rgba(16, 14, 12, 0.88);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -102,33 +83,34 @@ defineExpose({ open, close })
 .img-viewer__pic {
   max-width: 92vw;
   max-height: 82vh;
-  border-radius: var(--r-sm);
+  border-radius: var(--r-xs);
   object-fit: contain;
   cursor: zoom-in;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
-  transition: transform 0.22s var(--ease-out);
+  transition: transform 0.2s var(--ease);
 }
 
 .img-viewer__caption {
-  margin-top: 12px;
+  margin-top: 14px;
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(246, 241, 233, 0.78);
 }
 
 .img-viewer__close {
   position: fixed;
   top: 20px;
   right: 24px;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.14);
-  color: #fff;
-  font-size: 24px;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-sm);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f6f1e9;
+  font-size: 20px;
   display: grid;
   place-items: center;
+  transition: border-color var(--dur-fast);
 }
+
 .img-viewer__close:hover {
-  background: var(--c-primary);
+  border-color: rgba(255, 255, 255, 0.45);
 }
 </style>

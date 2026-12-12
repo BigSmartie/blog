@@ -1,106 +1,121 @@
-/* Koharu-inspired Two-Column Layout (Left Sticky Sider + Right Main Content) */
+/* Editorial Container & Structural Grid */
 .site-shell {
+  position: relative;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  position: relative;
 }
 
-.site-main-wrap {
+.site-main {
   position: relative;
-  z-index: 2;
+  z-index: 1;
   flex: 1;
   width: 100%;
   max-width: var(--container);
   margin: 0 auto;
-  padding: 28px 20px 56px;
+  padding: 28px 28px 88px;
 }
 
-.two-col-layout {
-  display: flex;
-  align-items: flex-start;
-  gap: 24px;
-}
-
-.sider-column {
-  width: var(--sider-w);
-  flex-shrink: 0;
-  position: sticky;
-  top: 76px;
-  max-height: calc(100vh - 92px);
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.main-column {
-  flex: 1;
-  min-width: 0;
-  container-type: inline-size;
-  container-name: maincol;
-}
-
-.main-panel {
-  background: var(--c-card);
+/* Translucent Vellum Content Sheet over Flowing Gradient Canvas */
+.vellum-sheet {
+  background: var(--c-sheet);
+  backdrop-filter: blur(22px) saturate(112%);
+  -webkit-backdrop-filter: blur(22px) saturate(112%);
   border: 1px solid var(--c-border);
   border-radius: var(--r-lg);
-  box-shadow: var(--shadow-card);
-  padding: 32px 36px;
+  padding: 36px 40px;
+  transition: background-color 0.35s var(--ease), border-color 0.35s var(--ease);
 }
 
-/* Koharu-style Flanking Hairline Section Divider */
-.section-divider {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  margin: 28px 0 20px;
+/* Reusable Page Masthead */
+.page-head {
+  padding: 6px 0 28px;
+  border-bottom: 1px solid var(--c-border);
+  margin-bottom: 32px;
+}
+
+.page-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--c-text-3);
+  margin-bottom: 12px;
+}
+
+.page-title {
+  font-family: var(--font-serif);
+  font-size: clamp(30px, 4.2vw, 42px);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--c-text);
+}
+
+.page-title em {
+  font-style: normal;
+  font-weight: 500;
+  color: var(--c-accent);
+}
+
+.page-subtitle {
+  margin-top: 12px;
+  max-width: 600px;
+  font-size: 15px;
+  line-height: 1.7;
   color: var(--c-text-2);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  user-select: none;
 }
 
-.section-divider:first-child {
-  margin-top: 4px;
+/* Hairline Section Label */
+.section-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--c-border);
+  margin-bottom: 8px;
 }
 
-.section-divider::before,
-.section-divider::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--c-border) 50%, var(--c-primary-ring));
+.section-label__title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-text-3);
 }
 
-.section-divider::after {
-  background: linear-gradient(270deg, transparent, var(--c-border) 50%, var(--c-primary-ring));
+.section-label__meta {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--c-text-3);
+  font-variant-numeric: tabular-nums;
 }
 
-.section-divider__ornament {
-  color: var(--c-primary);
-  font-size: 13px;
-}
-
-@media (max-width: 1024px) {
-  .sider-column {
-    display: none;
+@media (max-width: 768px) {
+  .site-main {
+    padding: 20px 18px 68px;
   }
-  .site-main-wrap {
-    padding: 20px 14px 44px;
-  }
-  .main-panel {
-    padding: 24px 20px;
-  }
-}
 
-@media (max-width: 640px) {
-  .site-main-wrap {
-    padding: 14px 10px 36px;
-  }
-  .main-panel {
-    padding: 18px 14px;
+  .vellum-sheet {
+    padding: 26px 22px;
     border-radius: var(--r-md);
+  }
+
+  .page-head {
+    padding: 24px 0 22px;
+    margin-bottom: 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  .site-main {
+    padding: 16px 14px 56px;
+  }
+
+  .vellum-sheet {
+    padding: 22px 16px;
   }
 }

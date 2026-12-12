@@ -4,19 +4,39 @@ export function stripMarkdown(content = '') {
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/`([^`]+)`/g, '$1')
     .replace(/!\[[^\]]*]\([^)]+\)/g, ' ')
-    .replace(/\[[^\]]+]\([^)]+\)/g, '$1')
+    .replace(/\[([^\]]+)]\([^)]+\)/g, '$1')
+    .replace(/\$\$([\s\S]*?)\$\$/g, (_, m) => cleanMathSnippet(m))
+    .replace(/\$([^$\n]+?)\$/g, (_, m) => cleanMathSnippet(m))
     .replace(/^#{1,6}\s+/gm, '')
     .replace(/<[^>]+>/g, ' ')
-    .replace(/[>*_~\-|]/g, ' ')
+    .replace(/(\*\*|__|\*|~~)/g, '')
+    .replace(/[>|]/g, ' ')
     .replace(/\n+/g, ' ')
     .replace(/\s+/g, ' ')
+    .trim()
+}
+
+function cleanMathSnippet(expr = '') {
+  return expr
+    .replace(/\\(c|l|v|d)?dots/g, '…')
+    .replace(/\\times/g, '×')
+    .replace(/\\cdot/g, '·')
+    .replace(/\\le(q)?/g, '≤')
+    .replace(/\\ge(q)?/g, '≥')
+    .replace(/\\ne(q)?/g, '≠')
+    .replace(/\\infty/g, '∞')
+    .replace(/\\to|\\rightarrow/g, '→')
+    .replace(/\\[a-zA-Z]+/g, ' ')
+    .replace(/[{}]/g, '')
     .trim()
 }
 
 export function extractExcerpt(nodeOrContent, maxLength = 120) {
   if (nodeOrContent && typeof nodeOrContent === 'object') {
     if (nodeOrContent.summary && nodeOrContent.summary.trim()) {
-      return nodeOrContent.summary.trim()
+      const cleanSummary = stripMarkdown(nodeOrContent.summary.trim())
+      if (cleanSummary.length <= maxLength) return cleanSummary
+      return `${cleanSummary.slice(0, maxLength).trim()}...`
     }
     nodeOrContent = nodeOrContent.content || ''
   }

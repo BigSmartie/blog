@@ -1,14 +1,14 @@
 <template>
   <div class="comment-section">
-    <div class="comment-head">
-      <h3>💬 评论交流</h3>
-      <span class="comment-count">{{ list.length }} 条留言</span>
+    <div class="section-label">
+      <span class="section-label__title">DISCUSSION · 评论</span>
+      <span class="section-label__meta">{{ list.length }} 条</span>
     </div>
 
     <div id="comment-form-anchor" class="comment-editor-wrap">
       <div v-if="!userStore.isLoggedIn" class="guest-prompt">
-        <p>喜欢这篇文章的话，登录后留下你的想法吧（支持 Markdown 语法）🐚</p>
-        <a :href="giteeAuthUrl" class="k-btn k-btn--primary">使用 Gitee 登录留言</a>
+        <p>使用 Gitee 登录后即可留言，支持 Markdown 排版。</p>
+        <a :href="giteeAuthUrl" class="btn btn--primary btn--sm">使用 Gitee 登录</a>
       </div>
 
       <div v-else class="comment-form" :class="{ 'is-replying': !!replyTo }">
@@ -30,18 +30,18 @@
             预览
           </button>
 
-          <span class="char-counter" :class="{ 'is-near': content.length > 1800 }">
+          <span class="char-counter mono-num" :class="{ 'is-near': content.length > 1800 }">
             {{ content.length }} / 2000
           </span>
         </div>
 
         <div v-if="replyTo" class="reply-banner">
           <div class="reply-banner__info">
-            <span>正在回复</span>
+            <span>回复</span>
             <strong>@{{ replyTo.user?.nickname }}</strong>
             <small>{{ replySummary }}</small>
           </div>
-          <button type="button" class="reply-banner__cancel" @click="cancelReply">取消回复</button>
+          <button type="button" class="reply-banner__cancel" @click="cancelReply">取消</button>
         </div>
 
         <div v-show="activeTab === 'write'" class="comment-form__body">
@@ -54,14 +54,14 @@
           ></textarea>
 
           <div class="comment-form__ft">
-            <span class="md-hint">支持 Markdown 排版 · 友善交流</span>
+            <span class="md-hint">支持 Markdown</span>
             <button
               type="button"
-              class="k-btn k-btn--primary"
+              class="btn btn--primary btn--sm"
               :disabled="submitting || !trimmedContent"
               @click="handleSubmit"
             >
-              {{ submitting ? '投递中...' : '发布评论 ✈' }}
+              {{ submitting ? '发送中...' : '发布评论' }}
             </button>
           </div>
         </div>
@@ -74,12 +74,9 @@
       </div>
     </div>
 
-    <div v-if="!list.length" class="comment-empty">
-      <span>🐚</span>
-      <p>沙滩上还没有脚印，来写下第一条评论吧～</p>
-    </div>
+    <p v-if="!list.length" class="comment-empty">暂无评论。</p>
 
-    <TransitionGroup v-else name="comment-anim" tag="div" class="comment-list">
+    <div v-else class="comment-list">
       <CommentItem
         v-for="item in commentTree"
         :key="item.id"
@@ -88,7 +85,7 @@
         @reply="handleReply"
         @delete="handleDelete"
       />
-    </TransitionGroup>
+    </div>
   </div>
 </template>
 
@@ -101,14 +98,8 @@ import { getGiteeAuthUrl } from '@/utils/auth'
 import { renderMarkdown } from '@/utils/markdown'
 
 const props = defineProps({
-  nodeId: {
-    type: Number,
-    required: true,
-  },
-  presetQuote: {
-    type: String,
-    default: '',
-  },
+  nodeId: { type: Number, required: true },
+  presetQuote: { type: String, default: '' },
 })
 
 const emit = defineEmits(['quote-consumed'])
@@ -144,10 +135,7 @@ const buildFlatTree = (items) => {
   const commentMap = {}
 
   items.forEach((item) => {
-    commentMap[item.id] = {
-      ...item,
-      children: [],
-    }
+    commentMap[item.id] = { ...item, children: [] }
   })
 
   items.forEach((item) => {
@@ -193,9 +181,7 @@ const handleReply = (comment) => {
   replyTo.value = comment
   activeTab.value = 'write'
   document.getElementById('comment-form-anchor')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-  nextTick(() => {
-    commentInput.value?.focus()
-  })
+  nextTick(() => commentInput.value?.focus())
 }
 
 const cancelReply = () => {
@@ -204,7 +190,6 @@ const cancelReply = () => {
 
 const handleSubmit = async () => {
   if (!trimmedContent.value) return
-
   submitting.value = true
   try {
     await createComment({
@@ -215,7 +200,7 @@ const handleSubmit = async () => {
     content.value = ''
     replyTo.value = null
     activeTab.value = 'write'
-    proxy?.$toast?.add('评论发送成功 🐚', 'success')
+    proxy?.$toast?.add('评论已发布', 'success')
     await loadList()
   } catch {
     proxy?.$toast?.add('评论发送失败', 'error')
@@ -254,86 +239,74 @@ onMounted(loadList)
 .comment-section {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-}
-
-.comment-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: 12px;
-  border-bottom: 1px dashed var(--c-border);
-}
-
-.comment-head h3 {
-  font-size: 19px;
-  font-weight: 800;
-}
-
-.comment-count {
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--c-text-3);
+  gap: 20px;
 }
 
 .guest-prompt {
-  padding: 24px;
-  border-radius: var(--r-md);
-  background: var(--c-bg-soft);
-  border: 1px dashed var(--c-border);
-  text-align: center;
+  padding: 20px 24px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-sm);
+  background: var(--c-surface);
   display: flex;
-  flex-direction: column;
   align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
+  font-size: 13.5px;
   color: var(--c-text-2);
-  font-size: 14px;
 }
 
 .comment-form {
-  border-radius: var(--r-md);
   border: 1px solid var(--c-border);
-  background: var(--c-bg-elevated);
+  border-radius: var(--r-sm);
+  background: var(--c-surface);
   overflow: hidden;
-  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+  transition: border-color var(--dur-fast);
 }
 
 .comment-form:focus-within,
 .comment-form.is-replying {
-  border-color: var(--c-primary);
-  box-shadow: 0 0 0 3px var(--c-primary-soft);
+  border-color: var(--c-accent);
 }
 
 .comment-form__tabs {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  background: var(--c-bg-soft);
+  gap: 16px;
+  padding: 0 16px;
+  height: 38px;
+  background: var(--c-bg);
   border-bottom: 1px solid var(--c-border);
 }
 
 .c-tab {
-  height: 28px;
-  padding: 0 12px;
-  border-radius: var(--r-full);
+  position: relative;
+  height: 100%;
   font-size: 12.5px;
-  font-weight: 700;
-  color: var(--c-text-2);
+  color: var(--c-text-3);
 }
 
 .c-tab.is-active {
-  background: var(--c-card);
-  color: var(--c-primary);
-  box-shadow: var(--shadow-card);
+  color: var(--c-text);
+  font-weight: 500;
+}
+
+.c-tab.is-active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1.5px;
+  background: var(--c-accent);
 }
 
 .char-counter {
   margin-left: auto;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 11px;
   color: var(--c-text-3);
 }
+
 .char-counter.is-near {
   color: var(--c-danger);
 }
@@ -343,8 +316,8 @@ onMounted(loadList)
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 8px 14px;
-  background: var(--c-primary-soft);
+  padding: 8px 16px;
+  background: var(--c-accent-soft);
   border-bottom: 1px solid var(--c-border);
   font-size: 12.5px;
 }
@@ -355,24 +328,28 @@ onMounted(loadList)
   gap: 6px;
   flex-wrap: wrap;
 }
+
 .reply-banner__info strong {
-  color: var(--c-primary);
+  color: var(--c-accent);
+  font-weight: 500;
 }
+
 .reply-banner__info small {
   color: var(--c-text-2);
 }
+
 .reply-banner__cancel {
   font-size: 12px;
-  font-weight: 700;
   color: var(--c-text-2);
 }
+
 .reply-banner__cancel:hover {
   color: var(--c-danger);
 }
 
 .comment-form__body textarea {
   width: 100%;
-  min-height: 128px;
+  min-height: 120px;
   padding: 14px 16px;
   border: none;
   outline: none;
@@ -386,8 +363,8 @@ onMounted(loadList)
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 14px;
-  background: var(--c-bg-soft);
+  padding: 10px 16px;
+  background: var(--c-bg);
   border-top: 1px solid var(--c-border);
 }
 
@@ -397,41 +374,19 @@ onMounted(loadList)
 }
 
 .comment-preview {
-  min-height: 128px;
+  min-height: 120px;
   padding: 16px;
   font-size: 14.5px;
 }
 
 .comment-empty {
-  padding: 32px 16px;
-  text-align: center;
-  color: var(--c-text-3);
+  padding: 24px 0;
   font-size: 13.5px;
-}
-.comment-empty span {
-  display: block;
-  font-size: 26px;
-  margin-bottom: 6px;
+  color: var(--c-text-3);
 }
 
 .comment-list {
   display: flex;
   flex-direction: column;
-}
-
-.comment-anim-enter-from {
-  opacity: 0;
-  transform: translateY(-12px);
-}
-.comment-anim-leave-to {
-  opacity: 0;
-  transform: translateX(-24px);
-}
-.comment-anim-enter-active,
-.comment-anim-leave-active {
-  transition: all var(--dur) var(--ease-out);
-}
-.comment-anim-move {
-  transition: transform var(--dur) var(--ease-out);
 }
 </style>

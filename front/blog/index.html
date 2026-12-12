@@ -1,76 +1,45 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-palette="sand" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" href="/favicon.png" />
-    <link rel="alternate" type="application/rss+xml" title="BigSmartie Blog RSS" href="/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title="BigSmartie RSS" href="/rss.xml" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>BigSmartie · 记录灵感、文章和一点长期主义</title>
-    <style>
-      #tide-loading {
-        position: fixed;
-        inset: 0;
-        z-index: 9999;
-        display: grid;
-        place-items: center;
-        background: #2f8f9d;
-        transition: transform 0.78s cubic-bezier(0.7, 0, 0.3, 1), opacity 0.4s ease;
-      }
-      #tide-loading.is-done {
-        transform: translateY(calc(100% + 70px));
-      }
-      .ld-avatar {
-        position: relative;
-        width: 84px;
-        height: 84px;
-      }
-      .ld-avatar img {
-        width: 100%;
-        height: 100%;
-        border-radius: 50%;
-        object-fit: cover;
-        border: 3px solid #fffdf8;
-      }
-      .ld-avatar::before,
-      .ld-avatar::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        border-radius: 50%;
-        border: 2px solid rgba(255, 253, 248, 0.65);
-        animation: ld-ring 1.8s ease-out infinite;
-      }
-      .ld-avatar::after {
-        animation-delay: 0.9s;
-      }
-      .ld-wave {
-        position: absolute;
-        bottom: 100%;
-        left: 0;
-        width: 100%;
-        height: 64px;
-        transform: scaleY(-1);
-      }
-      @keyframes ld-ring {
-        to {
-          transform: scale(2.15);
-          opacity: 0;
-        }
-      }
-    </style>
+    <title>BigSmartie</title>
+    <link rel="preconnect" href="https://fonts.loli.net" crossorigin />
+    <link rel="preconnect" href="https://fontsapi.zeoseven.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.loli.net/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fontsapi.zeoseven.com/292/main/result.css"
+      media="print"
+      onload="this.media='all'"
+    />
+    <script>
+      ;(function () {
+        try {
+          var valid = ['sand', 'pine', 'clay', 'fjord', 'iris', 'champagne', 'bordeaux', 'matcha', 'amber', 'noir']
+          var theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'
+          var now = new Date()
+          var dayNum = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000)
+          var daily = valid[((dayNum % valid.length) + valid.length) % valid.length]
+          var mode = localStorage.getItem('palette_mode') || 'auto'
+          var saved = localStorage.getItem('palette') || ''
+          var savedDay = localStorage.getItem('palette_day') || ''
+          var todayKey = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate()
+          var palette = mode === 'manual' && savedDay === todayKey && valid.indexOf(saved) !== -1 ? saved : daily
+          document.documentElement.setAttribute('data-theme', theme)
+          document.documentElement.setAttribute('data-palette', palette)
+        } catch (e) {}
+      })()
+    </script>
   </head>
   <body>
-    <div id="tide-loading" aria-hidden="true">
-      <svg class="ld-wave" viewBox="0 0 1440 70" preserveAspectRatio="none">
-        <path
-          d="M0 0h1440v38c-120 26-240 26-360 0s-240-26-360 0-240 26-360 0-240-26-360 0z"
-          fill="#2f8f9d"
-        />
-      </svg>
-      <div class="ld-avatar">
-        <img src="/favicon.png" alt="" />
-      </div>
-    </div>
     <div id="app"></div>
     <script type="module" src="/src/main.js"></script>
   </body>

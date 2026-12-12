@@ -3,27 +3,29 @@
     <div class="palette-overlay" @click.self="close">
       <div class="palette-modal">
         <div class="palette-header">
-          <span class="search-icon" :class="{ 'is-typing': loading }">🔍</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" class="search-icon">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+          </svg>
           <input
             ref="inputRef"
             v-model="query"
             class="palette-input"
-            placeholder="搜索文章标题或正文内容..."
+            placeholder="搜索文章标题或正文..."
             @input="handleInput"
             @keydown.down.prevent="moveNext"
             @keydown.up.prevent="movePrev"
             @keydown.enter.prevent="handleEnter"
             @keydown.esc="close"
           />
-          <button type="button" class="close-btn" @click="close">ESC</button>
+          <button type="button" class="close-btn mono-num" @click="close">ESC</button>
         </div>
 
         <div class="palette-body">
           <div class="result-list">
-            <div v-if="loading" class="state-msg">🌊 正在检索潮汐档案...</div>
+            <div v-if="loading" class="state-msg">检索中...</div>
             <div v-else-if="results.length === 0" class="state-msg">
-              <span>{{ query ? '🍾' : '🐚' }}</span>
-              <p>{{ query ? '海里什么也没捞到～' : '输入关键词开始搜索' }}</p>
+              {{ query ? '未找到匹配的文章' : '输入关键词开始检索' }}
             </div>
 
             <ul v-else>
@@ -34,12 +36,11 @@
                 @mouseenter="activeIndex = index"
                 @click="navigateTo(item)"
               >
-                <span class="item-icon">📄</span>
                 <div class="item-info">
                   <div class="item-title">{{ item.title }}</div>
-                  <div class="item-date">{{ formatDate(item.created_at) }}</div>
+                  <div class="item-date mono-num">{{ formatDate(item.created_at) }}</div>
                 </div>
-                <span class="item-jump">↵</span>
+                <span class="item-jump mono-num">↵</span>
               </li>
             </ul>
           </div>
@@ -48,19 +49,17 @@
             <div v-if="activeItem" class="preview-content">
               <div class="preview-head">
                 <h2>{{ activeItem.title }}</h2>
-                <button type="button" class="k-btn k-btn--primary" @click="navigateTo(activeItem)">
-                  阅读全文 →
+                <button type="button" class="btn btn--primary btn--sm" @click="navigateTo(activeItem)">
+                  阅读全文
                 </button>
               </div>
-              <div class="preview-meta">
-                <span>📅 {{ formatDate(activeItem.created_at) }}</span>
-                <span>按 Enter 直接跳转</span>
+              <div class="preview-meta mono-num">
+                <span>{{ formatDate(activeItem.created_at) }}</span>
+                <span>Enter 跳转</span>
               </div>
               <div class="md-prose preview-md" v-html="renderMarkdown(activeItem.content || '')"></div>
             </div>
-            <div v-else class="preview-placeholder">
-              选择左侧结果预览正文
-            </div>
+            <div v-else class="preview-placeholder">选择左侧条目预览正文</div>
           </div>
         </div>
       </div>
@@ -83,9 +82,7 @@ const debounce = (fn, delay) => {
   }
 }
 
-defineProps({
-  visible: Boolean,
-})
+defineProps({ visible: Boolean })
 const emit = defineEmits(['close'])
 const router = useRouter()
 
@@ -98,9 +95,7 @@ const inputRef = ref(null)
 const activeItem = computed(() => results.value[activeIndex.value] || null)
 
 onMounted(() => {
-  nextTick(() => {
-    inputRef.value?.focus()
-  })
+  nextTick(() => inputRef.value?.focus())
 })
 
 const handleInput = debounce(async () => {
@@ -118,7 +113,7 @@ const handleInput = debounce(async () => {
   } finally {
     loading.value = false
   }
-}, 260)
+}, 240)
 
 const moveNext = () => {
   if (activeIndex.value < results.value.length - 1) {
@@ -143,9 +138,7 @@ const navigateTo = (item) => {
   close()
 }
 
-const close = () => {
-  emit('close')
-}
+const close = () => emit('close')
 </script>
 
 <style scoped>
@@ -153,43 +146,38 @@ const close = () => {
   position: fixed;
   inset: 0;
   z-index: 950;
-  background: rgba(12, 18, 28, 0.48);
-  backdrop-filter: blur(6px);
+  background: rgba(18, 16, 14, 0.48);
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  padding: 8vh 16px 24px;
+  padding: 9vh 16px 24px;
 }
 
 .palette-modal {
-  width: min(880px, 96vw);
-  height: min(560px, 80vh);
-  background: var(--c-card);
+  width: min(860px, 96vw);
+  height: min(540px, 78vh);
+  background: var(--c-surface);
   border: 1px solid var(--c-border);
-  border-radius: var(--r-lg);
-  box-shadow: var(--shadow-float);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-popover);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  animation: slide-in 0.22s var(--ease-out);
 }
 
 .palette-header {
-  height: 58px;
+  height: 54px;
   padding: 0 18px;
   display: flex;
   align-items: center;
   gap: 12px;
   border-bottom: 1px solid var(--c-border);
-  background: var(--c-bg-soft);
+  background: var(--c-bg);
 }
 
 .search-icon {
-  font-size: 18px;
-  transition: transform 0.25s;
-}
-.search-icon.is-typing {
-  transform: rotate(-18deg) scale(1.1);
+  color: var(--c-text-3);
+  flex-shrink: 0;
 }
 
 .palette-input {
@@ -197,17 +185,19 @@ const close = () => {
   border: none;
   outline: none;
   background: transparent;
-  font-size: 16px;
+  font-size: 15px;
   color: var(--c-text);
 }
 
+.palette-input::placeholder {
+  color: var(--c-text-3);
+}
+
 .close-btn {
-  padding: 3px 9px;
-  border-radius: 6px;
+  padding: 2px 7px;
+  border-radius: var(--r-xs);
   border: 1px solid var(--c-border);
-  background: var(--c-card);
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--c-text-3);
 }
 
@@ -225,45 +215,39 @@ const close = () => {
 }
 
 .state-msg {
-  padding: 48px 16px;
+  padding: 48px 20px;
   text-align: center;
   color: var(--c-text-3);
-  font-size: 13.5px;
-}
-.state-msg span {
-  display: block;
-  font-size: 28px;
-  margin-bottom: 8px;
+  font-size: 13px;
 }
 
 .result-list ul {
   list-style: none;
-  padding: 6px;
 }
 
 .result-item {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
-  padding: 10px 12px;
-  border-radius: var(--r-sm);
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--c-border-soft);
   cursor: pointer;
   transition: background-color var(--dur-fast);
 }
 
 .result-item:hover,
 .result-item.active {
-  background: var(--c-primary-soft);
+  background: var(--c-bg-soft);
 }
 
 .item-info {
-  flex: 1;
   min-width: 0;
 }
 
 .item-title {
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 13.5px;
+  font-weight: 500;
   color: var(--c-text);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -271,19 +255,21 @@ const close = () => {
 }
 
 .result-item.active .item-title {
-  color: var(--c-primary);
+  color: var(--c-accent);
 }
 
 .item-date {
-  font-size: 11.5px;
+  margin-top: 2px;
+  font-size: 11px;
   color: var(--c-text-3);
 }
 
 .item-jump {
   font-size: 12px;
-  color: var(--c-primary);
+  color: var(--c-accent);
   opacity: 0;
 }
+
 .result-item.active .item-jump {
   opacity: 1;
 }
@@ -298,22 +284,24 @@ const close = () => {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: 16px;
 }
 
 .preview-head h2 {
-  font-size: 20px;
-  font-weight: 800;
+  font-family: var(--font-serif);
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.3;
 }
 
 .preview-meta {
   display: flex;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--c-text-3);
   margin: 10px 0 18px;
   padding-bottom: 12px;
-  border-bottom: 1px dashed var(--c-border);
+  border-bottom: 1px solid var(--c-border);
 }
 
 .preview-md {
@@ -325,7 +313,7 @@ const close = () => {
   display: grid;
   place-items: center;
   color: var(--c-text-3);
-  font-size: 14px;
+  font-size: 13px;
 }
 
 @media (max-width: 700px) {

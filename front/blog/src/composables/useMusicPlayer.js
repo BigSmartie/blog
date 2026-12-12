@@ -15,7 +15,7 @@ function loadSavedPlayback() {
 const savedState = loadSavedPlayback()
 
 const playlistId = ref(localStorage.getItem(PLAYLIST_STORAGE) || savedState.playlistId || '8882329596')
-const playlistName = ref('潮汐电台 · QQ 音乐')
+const playlistName = ref('QQ 音乐歌单')
 const vipActive = ref(false)
 const vipExpired = ref(false)
 const tracks = ref([])
@@ -142,7 +142,7 @@ async function playTrackInternal(idx, stepOnSkip = 1, startAtSeconds = 0) {
   const len = tracks.value.length
   if (!len) {
     startAmbientWaves()
-    statusHint.value = '正在播放：潮汐海浪白噪音 🌊'
+    statusHint.value = '正在播放白噪音'
     return
   }
 
@@ -164,7 +164,7 @@ async function playTrackInternal(idx, stepOnSkip = 1, startAtSeconds = 0) {
     const playable = findNextPlayableIndex(normalized, stepOnSkip)
     if (playable === -1) {
       currentIndex.value = normalized
-      statusHint.value = '歌单曲目暂不可直接播放，已切换潮汐海浪伴读 🌊'
+      statusHint.value = '当前曲目暂不可播放，已切换白噪音'
       startAmbientWaves()
       return
     }
@@ -193,7 +193,7 @@ async function playTrackInternal(idx, stepOnSkip = 1, startAtSeconds = 0) {
       isPlaying.value = true
     })
     .catch(() => {
-      statusHint.value = '播放受限，已切换潮汐海浪伴读 🌊'
+      statusHint.value = '播放受限，已切换白噪音'
       startAmbientWaves()
     })
 }
@@ -239,7 +239,7 @@ function getAudio() {
         if (nextPlayable !== -1 && nextPlayable !== currentIndex.value) {
           playTrackInternal(nextPlayable, 1, 0)
         } else {
-          statusHint.value = '该曲目播放失败，已切换潮汐海浪白噪音 🌊'
+          statusHint.value = '该曲目播放失败，已切换白噪音'
           startAmbientWaves()
         }
       }
@@ -252,8 +252,8 @@ export function useMusicPlayer() {
   const currentTrack = computed(() => {
     if (isAmbientMode.value && !tracks.value.length) {
       return {
-        title: '潮汐白噪音 · 海浪声',
-        artist: 'BigSmartie Synth',
+        title: '白噪音伴读',
+        artist: 'Web Audio Synth',
         cover: '/favicon.png',
         qq_link: '',
         play_url: '',
@@ -269,6 +269,7 @@ export function useMusicPlayer() {
   })
 
   async function loadPlaylist(customId = '') {
+    if (loading.value && !customId) return
     const targetId = (customId || playlistId.value || '').trim()
     if (!targetId) return
     loading.value = true
@@ -308,10 +309,10 @@ export function useMusicPlayer() {
           duration.value = res.tracks[0]?.duration || 0
         }
       } else {
-        statusHint.value = '未能拉取到歌单，已开启潮汐海浪模式 🌊'
+        statusHint.value = '未能拉取歌单，可切换白噪音'
       }
     } catch {
-      statusHint.value = 'QQ 音乐接口暂不可用，可使用海浪白噪音'
+      statusHint.value = '音乐接口暂不可用，可使用白噪音'
     } finally {
       loading.value = false
     }
@@ -368,7 +369,7 @@ export function useMusicPlayer() {
       statusHint.value = ''
       return
     }
-    statusHint.value = '潮汐海浪白噪音伴读中 🌊'
+    statusHint.value = '白噪音伴读中'
     startAmbientWaves()
   }
 

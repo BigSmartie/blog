@@ -1,131 +1,193 @@
-/* Design Tokens: Warm Tide Sand (Light) + Moonlit Deep Sea (Dark) */
-@property --sky-top {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #78c4dc;
-}
-@property --sky-bottom {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #e4f4f6;
-}
-@property --sea {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #2f8f9d;
+/*
+ * Quiet Luxury 10-Card Flowing Gradient Token System
+ * Every palette encodes its exact 4 printed HEX stops from the UI MOMENTS Quiet Luxury series:
+ *   --p-1 : Highlight / Paper light
+ *   --p-2 : Atmospheric mist mid-light
+ *   --p-3 : Mineral / Botanical core pigment
+ *   --p-4 : Deep pigmented shadow / ink
+ */
+
+:root,
+[data-palette='sand'] {
+  --p-1: #f6f1e9;
+  --p-2: #dfd1bf;
+  --p-3: #9d8c7a;
+  --p-4: #2f2721;
+  --c-accent: #875742;
+  --c-accent-hover: #6c4331;
 }
 
+[data-palette='pine'] {
+  --p-1: #e8efea;
+  --p-2: #8fa89b;
+  --p-3: #1e4d45;
+  --p-4: #0b1f1c;
+  --c-accent: #1e4d45;
+  --c-accent-hover: #143630;
+}
+
+[data-palette='clay'] {
+  --p-1: #f8ece4;
+  --p-2: #dfb39e;
+  --p-3: #a85848;
+  --p-4: #3b1e1b;
+  --c-accent: #a85848;
+  --c-accent-hover: #884336;
+}
+
+[data-palette='fjord'] {
+  --p-1: #edf3f7;
+  --p-2: #a3bed0;
+  --p-3: #3a617e;
+  --p-4: #0f1f2e;
+  --c-accent: #3a617e;
+  --c-accent-hover: #28475e;
+}
+
+[data-palette='iris'] {
+  --p-1: #f2eef6;
+  --p-2: #c8bcd6;
+  --p-3: #6d5b7e;
+  --p-4: #22192b;
+  --c-accent: #6d5b7e;
+  --c-accent-hover: #534362;
+}
+
+[data-palette='champagne'] {
+  --p-1: #f9f5eb;
+  --p-2: #e2d4b7;
+  --p-3: #8b8780;
+  --p-4: #242321;
+  --c-accent: #7a6b52;
+  --c-accent-hover: #5f523e;
+}
+
+[data-palette='bordeaux'] {
+  --p-1: #f6ecee;
+  --p-2: #d5a7b1;
+  --p-3: #7e3546;
+  --p-4: #2a0e16;
+  --c-accent: #7e3546;
+  --c-accent-hover: #602533;
+}
+
+[data-palette='matcha'] {
+  --p-1: #f5f3e8;
+  --p-2: #c9cfaf;
+  --p-3: #68734a;
+  --p-4: #252a18;
+  --c-accent: #535f39;
+  --c-accent-hover: #3f492a;
+}
+
+[data-palette='amber'] {
+  --p-1: #faf2e2;
+  --p-2: #e4be82;
+  --p-3: #a66332;
+  --p-4: #2c170c;
+  --c-accent: #9a5828;
+  --c-accent-hover: #7c441c;
+}
+
+[data-palette='noir'] {
+  --p-1: #f5f5f3;
+  --p-2: #c4c5c1;
+  --p-3: #5a5c60;
+  --p-4: #131416;
+  --c-accent: #3d3f44;
+  --c-accent-hover: #131416;
+}
+
+/* Semantic Light Tokens (Derived dynamically from active 4-stop card!) */
 :root {
   color-scheme: light;
 
-  /* Core Surfaces (Sunlit White Sand) */
-  --c-bg: #faf6ec;
-  --c-bg-soft: #f2ead7;
-  --c-bg-elevated: #ffffff;
-  --c-card: #fffefa;
-  --c-card-translucent: rgba(255, 254, 250, 0.86);
-  --c-border: #e7dec6;
-  --c-border-soft: rgba(214, 198, 165, 0.55);
+  --c-bg: var(--p-1);
+  --c-surface: color-mix(in srgb, var(--p-1) 84%, #ffffff 16%);
+  --c-sheet: color-mix(in srgb, var(--p-1) 74%, transparent);
+  --c-sheet-strong: color-mix(in srgb, var(--p-1) 86%, #ffffff 14%);
+  --c-bg-soft: color-mix(in srgb, var(--p-2) 34%, var(--p-1));
+  --c-bg-hover: color-mix(in srgb, var(--p-4) 5%, transparent);
+  --c-header-bg: color-mix(in srgb, var(--p-1) 66%, transparent);
+  --c-border: color-mix(in srgb, var(--p-3) 26%, transparent);
+  --c-border-soft: color-mix(in srgb, var(--p-3) 15%, transparent);
 
-  /* Typography */
-  --c-text: #2c2217;
-  --c-text-2: #6d5b45;
-  --c-text-3: #9e8a6f;
+  /* Ink */
+  --c-text: var(--p-4);
+  --c-text-2: color-mix(in srgb, var(--p-4) 74%, var(--p-1));
+  --c-text-3: color-mix(in srgb, var(--p-4) 52%, var(--p-1));
 
-  /* Brand Accent (Sunset Caramel) */
-  --c-primary: #c86428;
-  --c-primary-hover: #ab511b;
-  --c-primary-soft: rgba(200, 100, 40, 0.11);
-  --c-primary-ring: rgba(200, 100, 40, 0.24);
-  --c-primary-grad: linear-gradient(135deg, #d97736 0%, #c05820 100%);
+  /* Semantic Accents */
+  --c-accent-soft: color-mix(in srgb, var(--c-accent) 11%, transparent);
+  --c-accent-border: color-mix(in srgb, var(--c-accent) 32%, transparent);
+  --c-secondary: #2d5e52;
+  --c-secondary-soft: rgba(45, 94, 82, 0.1);
+  --c-danger: #9e352b;
+  --c-danger-soft: rgba(158, 53, 43, 0.1);
 
-  /* Secondary Accent (Tide Sea Cyan) */
-  --c-sea: #2f8f9d;
-  --c-sea-soft: rgba(47, 143, 157, 0.12);
-  --c-sea-deep: #1d5864;
-  --c-foam: #fffdf8;
-  --c-danger: #c2410c;
-  --c-danger-soft: rgba(194, 65, 12, 0.1);
+  /* Code Frame */
+  --c-code-bg: color-mix(in srgb, var(--p-4) 92%, #0e0e0e);
+  --c-code-header: color-mix(in srgb, var(--p-4) 96%, #000000);
+  --c-code-text: color-mix(in srgb, var(--p-1) 92%, #ffffff);
+  --c-code-muted: color-mix(in srgb, var(--p-2) 72%, var(--p-3));
+  --c-code-border: color-mix(in srgb, var(--p-2) 18%, transparent);
 
-  /* Code Block Surface */
-  --c-code-bg: #25211c;
-  --c-code-header: #1d1915;
-  --c-code-text: #ebe4d8;
-  --c-code-border: rgba(255, 245, 225, 0.09);
+  /* Typography: Warm Study (Newsreader + LXGW WenKai + JetBrains Mono) */
+  --font-serif: 'Newsreader', 'LXGW WenKai', 'Noto Serif SC', 'Songti SC', Georgia, serif;
+  --font-body: 'LXGW WenKai', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+               'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
-  /* 4-Phase Tide LQIP Cover Gradients */
-  --grad-tide-0: linear-gradient(135deg, #f6bd9c 0%, #fde5c8 55%, #e8a788 100%);
-  --grad-tide-1: linear-gradient(135deg, #74c2da 0%, #cdeef2 55%, #4ba3b8 100%);
-  --grad-tide-2: linear-gradient(135deg, #ee8c58 0%, #f6ca7b 55%, #c96830 100%);
-  --grad-tide-3: linear-gradient(135deg, #2d4470 0%, #5874a0 55%, #2f7d8f 100%);
+  /* Layout & Geometry */
+  --container: 1080px;
+  --reading-w: 700px;
+  --nav-h: 64px;
+  --r-xs: 3px;
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
 
-  /* Radii & Shadows */
-  --r-xs: 6px;
-  --r-sm: 10px;
-  --r-md: 14px;
-  --r-lg: 20px;
-  --r-full: 999px;
+  --shadow-popover: 0 14px 40px -12px color-mix(in srgb, var(--p-4) 24%, transparent),
+                    0 1px 2px color-mix(in srgb, var(--p-4) 8%, transparent);
 
-  --shadow-card: 0 6px 20px -6px rgba(44, 34, 23, 0.06);
-  --shadow-float: 0 12px 32px -8px rgba(44, 34, 23, 0.12);
-  --shadow-hover: 0 14px 28px -8px rgba(200, 100, 40, 0.2);
-
-  /* Layout Metrics (blog.cosine.ren proportions) */
-  --container: 1280px;
-  --sider-w: 268px;
-  --nav-h: 60px;
-  --gap: 20px;
-
-  /* Fonts */
-  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
-               'HarmonyOS Sans SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
-  --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', Consolas, monospace;
-
-  /* Motion Tokens */
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
-  --ease-spring: cubic-bezier(0.69, 0.39, 0, 1.21);
-  --ease-wave: cubic-bezier(0.55, 0.5, 0.45, 0.5);
-
-  --dur-fast: 0.2s;
-  --dur: 0.3s;
-  --dur-slow: 0.6s;
+  /* Motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 0.18s;
+  --dur: 0.28s;
 }
 
+/* Dark Mode — Nocturnal Quiet Luxury calibrated per 4-stop palette */
 [data-theme='dark'] {
   color-scheme: dark;
 
-  --c-bg: #101724;
-  --c-bg-soft: #1a2436;
-  --c-bg-elevated: #1e2a3f;
-  --c-card: #162030;
-  --c-card-translucent: rgba(22, 32, 48, 0.86);
-  --c-border: #26354d;
-  --c-border-soft: rgba(56, 78, 112, 0.45);
+  --c-bg: color-mix(in srgb, var(--p-4) 86%, #070707);
+  --c-surface: color-mix(in srgb, var(--p-4) 80%, var(--p-3) 12%);
+  --c-sheet: color-mix(in srgb, var(--p-4) 68%, transparent);
+  --c-sheet-strong: color-mix(in srgb, var(--p-4) 86%, #090909);
+  --c-bg-soft: color-mix(in srgb, var(--p-3) 22%, var(--p-4));
+  --c-bg-hover: color-mix(in srgb, var(--p-1) 6%, transparent);
+  --c-header-bg: color-mix(in srgb, var(--p-4) 64%, transparent);
+  --c-border: color-mix(in srgb, var(--p-2) 19%, transparent);
+  --c-border-soft: color-mix(in srgb, var(--p-2) 11%, transparent);
 
-  --c-text: #e8eef6;
-  --c-text-2: #9fb0c7;
-  --c-text-3: #687b96;
+  --c-text: var(--p-1);
+  --c-text-2: color-mix(in srgb, var(--p-1) 78%, var(--p-4));
+  --c-text-3: color-mix(in srgb, var(--p-1) 62%, var(--p-4));
 
-  --c-primary: #eb8a4e;
-  --c-primary-hover: #f59f69;
-  --c-primary-soft: rgba(235, 138, 78, 0.15);
-  --c-primary-ring: rgba(235, 138, 78, 0.3);
-  --c-primary-grad: linear-gradient(135deg, #f09459 0%, #d46f35 100%);
+  --c-accent: var(--p-2);
+  --c-accent-hover: var(--p-1);
+  --c-accent-soft: color-mix(in srgb, var(--p-2) 14%, transparent);
+  --c-accent-border: color-mix(in srgb, var(--p-2) 32%, transparent);
+  --c-secondary: #8fa89b;
+  --c-secondary-soft: rgba(143, 168, 155, 0.14);
+  --c-danger: #e28275;
+  --c-danger-soft: rgba(226, 130, 117, 0.14);
 
-  --c-sea: #4bb3c4;
-  --c-sea-soft: rgba(75, 179, 196, 0.15);
-  --c-sea-deep: #0b121d;
-  --c-foam: rgba(232, 238, 246, 0.32);
-  --c-danger: #f87171;
-  --c-danger-soft: rgba(248, 113, 113, 0.14);
+  --c-code-bg: color-mix(in srgb, var(--p-4) 88%, #040404);
+  --c-code-header: color-mix(in srgb, var(--p-4) 94%, #000000);
+  --c-code-text: var(--p-1);
+  --c-code-muted: color-mix(in srgb, var(--p-2) 66%, transparent);
+  --c-code-border: color-mix(in srgb, var(--p-2) 14%, transparent);
 
-  --c-code-bg: #0d131f;
-  --c-code-header: #090e18;
-  --c-code-text: #dbe4f0;
-  --c-code-border: rgba(148, 163, 184, 0.12);
-
-  --shadow-card: 0 8px 24px -6px rgba(2, 6, 16, 0.42);
-  --shadow-float: 0 16px 38px -8px rgba(2, 6, 16, 0.56);
-  --shadow-hover: 0 14px 30px -8px rgba(235, 138, 78, 0.22);
+  --shadow-popover: 0 20px 48px -12px rgba(0, 0, 0, 0.62);
 }

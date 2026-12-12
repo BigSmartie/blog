@@ -6,10 +6,10 @@
       <div class="c-main">
         <div class="c-meta">
           <strong class="c-author" :class="{ 'is-owner': item.user?.role === 1 }">
-            {{ item.user?.nickname || '匿名访客' }}
+            {{ item.user?.nickname || '访客' }}
           </strong>
-          <span v-if="item.user?.role === 1" class="c-owner-tag">博主</span>
-          <time class="c-time">{{ formatDate(item.created_at) }}</time>
+          <span v-if="item.user?.role === 1" class="c-owner-tag mono-num">AUTHOR</span>
+          <time class="c-time mono-num">{{ formatDate(item.created_at) }}</time>
         </div>
 
         <div class="c-body md-prose" v-html="renderMarkdown(item.content)"></div>
@@ -31,9 +31,9 @@
                 <strong class="c-author" :class="{ 'is-owner': child.user?.role === 1 }">
                   {{ child.user?.nickname || '访客' }}
                 </strong>
-                <span v-if="child.user?.role === 1" class="c-owner-tag">博主</span>
+                <span v-if="child.user?.role === 1" class="c-owner-tag mono-num">AUTHOR</span>
                 <span v-if="child.replyToUser" class="c-reply-to">回复 @{{ child.replyToUser }}</span>
-                <time class="c-time">{{ formatDate(child.created_at) }}</time>
+                <time class="c-time mono-num">{{ formatDate(child.created_at) }}</time>
               </div>
 
               <div class="c-body md-prose" v-html="renderMarkdown(child.content)"></div>
@@ -49,10 +49,10 @@
 
           <div v-if="item.children.length > 3" class="c-expand">
             <button v-if="expandState === 0" type="button" @click="expandState = 1">
-              展开其余 {{ item.children.length - 3 }} 条回复 ▾
+              展开其余 {{ item.children.length - 3 }} 条回复
             </button>
             <button v-else type="button" @click="expandState = 0">
-              收起回复 ▴
+              收起回复
             </button>
           </div>
         </div>
@@ -67,14 +67,8 @@ import { formatDate } from '@/utils/content'
 import { renderMarkdown } from '@/utils/markdown'
 
 const props = defineProps({
-  item: {
-    type: Object,
-    required: true,
-  },
-  isGod: {
-    type: Boolean,
-    default: false,
-  },
+  item: { type: Object, required: true },
+  isGod: { type: Boolean, default: false },
 })
 
 defineEmits(['reply', 'delete'])
@@ -89,9 +83,10 @@ const visibleChildren = computed(() => {
 
 <style scoped>
 .c-item {
-  padding: 18px 0;
-  border-bottom: 1px dashed var(--c-border);
+  padding: 22px 0;
+  border-bottom: 1px solid var(--c-border-soft);
 }
+
 .c-item:last-child {
   border-bottom: none;
 }
@@ -104,17 +99,18 @@ const visibleChildren = computed(() => {
 }
 
 .c-avatar {
-  width: 40px;
-  height: 40px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   object-fit: cover;
   border: 1px solid var(--c-border);
   flex-shrink: 0;
+  margin-top: 2px;
 }
 
 .c-avatar--sm {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
 }
 
 .c-main {
@@ -132,24 +128,25 @@ const visibleChildren = computed(() => {
 
 .c-author {
   color: var(--c-text);
-  font-weight: 700;
+  font-weight: 500;
 }
+
 .c-author.is-owner {
-  color: var(--c-primary);
+  color: var(--c-accent);
 }
 
 .c-owner-tag {
-  padding: 1px 7px;
-  border-radius: var(--r-full);
-  background: var(--c-primary-soft);
-  color: var(--c-primary);
-  font-size: 10.5px;
-  font-weight: 700;
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  padding: 1px 6px;
+  border-radius: var(--r-xs);
+  border: 1px solid var(--c-accent-border);
+  color: var(--c-accent);
 }
 
 .c-reply-to {
   font-size: 12px;
-  color: var(--c-sea);
+  color: var(--c-text-3);
 }
 
 .c-time {
@@ -160,43 +157,44 @@ const visibleChildren = computed(() => {
 .c-body {
   margin-top: 6px;
   font-size: 14.5px;
-  line-height: 1.7;
+  line-height: 1.72;
 }
 
 .c-body :deep(p) {
-  margin: 0.3em 0;
+  margin: 0.35em 0;
 }
 
 .c-actions {
-  margin-top: 6px;
+  margin-top: 8px;
   display: flex;
-  gap: 12px;
+  gap: 14px;
   font-size: 12px;
 }
 
 .c-actions button {
   color: var(--c-text-3);
-  font-weight: 600;
+  transition: color var(--dur-fast);
 }
+
 .c-actions button:hover {
-  color: var(--c-primary);
+  color: var(--c-text);
 }
+
 .c-actions button.is-danger:hover {
   color: var(--c-danger);
 }
 
 .c-children {
-  margin-top: 14px;
-  padding-left: 14px;
-  border-left: 2px solid var(--c-border);
+  margin-top: 16px;
+  padding-left: 16px;
+  border-left: 1px solid var(--c-border);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
 .c-expand button {
   font-size: 12px;
-  font-weight: 700;
-  color: var(--c-primary);
+  color: var(--c-accent);
 }
 </style>

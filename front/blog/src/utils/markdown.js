@@ -138,10 +138,7 @@ export function createBlogRenderer() {
 
     return `<div class="md-code-block${collapseClasses}">
       <div class="md-code-header">
-        <div class="md-code-dots">
-          <span></span><span></span><span></span>
-          <em class="md-code-lang">${displayLang}</em>
-        </div>
+        <span class="md-code-lang">${displayLang}</span>
         <div class="md-code-actions">
           <button type="button" class="md-code-copy" data-copy-code="${encodedRaw}">复制</button>
         </div>
@@ -150,7 +147,7 @@ export function createBlogRenderer() {
         <pre><code class="hljs language-${escapeHtml(highlighted.language)}">${highlighted.html}</code></pre>
       </div>
       <div class="md-code-expand-mask">
-        <button type="button" class="md-code-expand-btn" data-toggle-code="1">展开全部 (${lineCount} 行) ▾</button>
+        <button type="button" class="md-code-expand-btn" data-toggle-code="1">展开全部 · ${lineCount} 行</button>
       </div>
     </div>`
   }

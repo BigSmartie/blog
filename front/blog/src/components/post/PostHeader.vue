@@ -1,187 +1,225 @@
 <template>
-  <header class="post-hd" :style="fallbackGradStyle">
-    <!-- Optional Tilted Blurred Cover Layer -->
-    <div v-if="node.cover" class="post-hd__cover-wrap" aria-hidden="true">
-      <img :src="node.cover" alt="" class="post-hd__cover" />
-    </div>
-    <CoastalBackdrop variant="post" />
-    <div class="post-hd__shade" aria-hidden="true"></div>
-
-    <!-- Centered Title & Metadata (Koharu style) -->
-    <div class="post-hd__inner">
-      <div class="post-hd__badges">
-        <span v-if="categoryTitle" class="hd-pill">📂 {{ categoryTitle }}</span>
-        <span v-else-if="node.type === 2" class="hd-pill">📂 分类专栏</span>
-        <span v-if="node.is_pinned" class="hd-pill hd-pill--pin">📌 置顶</span>
-        <span v-if="node.status === 1" class="hd-pill hd-pill--warn">草稿</span>
-        <span v-if="node.visibility === 2" class="hd-pill hd-pill--warn">私密</span>
-      </div>
-
-      <h1 class="post-hd__title">{{ node.title }}</h1>
-
-      <div class="post-hd__meta">
-        <span>📅 发布于 {{ formatDate(node.created_at) }}</span>
-        <span v-if="showUpdated">🔄 更新于 {{ formatDate(node.updated_at) }}</span>
-        <template v-if="node.type === 1">
-          <span>📝 {{ formatWordCount(wordCount) }}</span>
-          <span>⏱ 约 {{ readingMins }} 分钟</span>
-          <span>👁 {{ node.view_count || 0 }} 阅读</span>
+  <header class="article-head">
+    <div class="article-head__bar">
+      <nav class="breadcrumbs" aria-label="面包屑导航">
+        <router-link to="/">首页</router-link>
+        <template v-for="crumb in breadcrumbs" :key="crumb.id">
+          <span class="crumb-sep">/</span>
+          <router-link :to="`/n/${crumb.slug}`">{{ crumb.title }}</router-link>
         </template>
-        <span v-else>📚 共 {{ node.children?.length || 0 }} 个子项</span>
+      </nav>
+
+      <div class="article-head__actions">
+        <button
+          v-if="node.content"
+          type="button"
+          class="action-link"
+          @click="$emit('copy-md')"
+        >
+          {{ mdCopied ? '已复制 Markdown' : '复制 Markdown' }}
+        </button>
+
+        <router-link
+          v-if="isGod"
+          :to="`/admin/editor/${node.slug}`"
+          class="action-link action-link--accent"
+        >
+          编辑
+        </router-link>
       </div>
     </div>
 
-    <Waves height="clamp(42px, 6.5vh, 68px)" />
+    <div v-if="statusFlags.length" class="article-head__flags">
+      <span v-for="flag in statusFlags" :key="flag.label" class="tag-chip" :class="flag.cls">
+        {{ flag.label }}
+      </span>
+    </div>
+
+    <h1 class="article-head__title">{{ node.title }}</h1>
+
+    <p v-if="showSummary" class="article-head__standfirst">{{ cleanSummary }}</p>
+
+    <div class="article-head__meta mono-num">
+      <span>{{ formatDate(node.created_at) }}</span>
+      <template v-if="showUpdated">
+        <span class="meta-sep">·</span>
+        <span>更新于 {{ formatDate(node.updated_at) }}</span>
+      </template>
+      <template v-if="node.type === 1">
+        <span class="meta-sep">·</span>
+        <span>{{ formatWordCount(wordCount) }}</span>
+        <span class="meta-sep">·</span>
+        <span>约 {{ readingMins }} 分钟</span>
+        <span class="meta-sep">·</span>
+        <span>{{ node.view_count || 0 }} 阅读</span>
+      </template>
+      <template v-else>
+        <span class="meta-sep">·</span>
+        <span>共 {{ node.children?.length || 0 }} 项</span>
+      </template>
+    </div>
+
+    <figure v-if="node.cover" class="article-head__cover">
+      <img :src="node.cover" :alt="node.title" data-zoomable="1" @click="$emit('zoom-cover', $event.target)" />
+    </figure>
   </header>
 </template>
 
 <script setup>
 import { computed } from 'vue'
-import Waves from '@/components/hero/Waves.vue'
-import CoastalBackdrop from '@/components/hero/CoastalBackdrop.vue'
 import {
   estimateReadingMinutes,
   formatDate,
   formatWordCount,
   getWordCount,
-  hashToIndex,
+  stripMarkdown,
 } from '@/utils/content'
 
 const props = defineProps({
-  node: {
-    type: Object,
-    required: true,
-  },
-  categoryTitle: {
-    type: String,
-    default: '',
-  },
+  node: { type: Object, required: true },
+  breadcrumbs: { type: Array, default: () => [] },
+  isGod: { type: Boolean, default: false },
+  mdCopied: { type: Boolean, default: false },
+  showSummary: { type: Boolean, default: false },
 })
+
+defineEmits(['copy-md', 'zoom-cover'])
 
 const wordCount = computed(() => getWordCount(props.node))
 const readingMins = computed(() => estimateReadingMinutes(props.node))
+const cleanSummary = computed(() => stripMarkdown(props.node?.summary || ''))
 
 const showUpdated = computed(() => {
   if (!props.node.updated_at || !props.node.created_at) return false
   return formatDate(props.node.updated_at) !== formatDate(props.node.created_at)
 })
 
-const fallbackGradStyle = computed(() => {
-  const palettes = [
-    'linear-gradient(135deg, #215766 0%, #2f8f9d 55%, #c86428 100%)',
-    'linear-gradient(135deg, #b85821 0%, #d97e43 55%, #2f8f9d 100%)',
-    'linear-gradient(135deg, #1b3656 0%, #3a658c 58%, #4da1af 100%)',
-    'linear-gradient(135deg, #7c492b 0%, #c86428 52%, #e09f5a 100%)',
-  ]
-  const idx = hashToIndex(props.node.slug || '', palettes.length)
-  return { '--hd-bg': palettes[idx] }
+const statusFlags = computed(() => {
+  const flags = []
+  if (props.node.is_pinned) flags.push({ label: '置顶', cls: 'tag-chip--accent' })
+  if (props.node.status === 1) flags.push({ label: '草稿', cls: '' })
+  if (props.node.visibility === 2) flags.push({ label: '私密', cls: '' })
+  return flags
 })
 </script>
 
 <style scoped>
-.post-hd {
-  position: relative;
-  min-height: 350px;
-  padding-top: 84px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  background: var(--hd-bg);
-  color: #fff;
-  overflow: hidden;
+.article-head {
+  padding: 4px 0 28px;
+  border-bottom: 1px solid var(--c-border);
+  margin-bottom: 32px;
 }
 
-.post-hd__cover-wrap {
-  position: absolute;
-  top: -12%;
-  right: -12%;
-  width: 68%;
-  height: 125%;
-  transform: rotate(8deg);
-  pointer-events: none;
-}
-
-.post-hd__cover {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: blur(12px) brightness(0.75);
-  opacity: 0.72;
-}
-
-.post-hd__shade {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 50% 40%, rgba(12, 18, 28, 0.14), rgba(12, 18, 28, 0.45));
-  pointer-events: none;
-}
-
-.post-hd__inner {
-  position: relative;
-  z-index: 2;
-  max-width: 960px;
-  width: 100%;
-  margin: auto;
-  padding: 24px 24px 20px;
-  text-align: center;
-  animation: slide-in 0.48s var(--ease-out) backwards;
-}
-
-.post-hd__badges {
+.article-head__bar {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.breadcrumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--c-text-3);
+}
+
+.breadcrumbs a {
+  transition: color var(--dur-fast);
+}
+
+.breadcrumbs a:hover {
+  color: var(--c-accent);
+}
+
+.crumb-sep {
+  opacity: 0.45;
+}
+
+.article-head__actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.action-link {
+  font-size: 12.5px;
+  color: var(--c-text-3);
+  transition: color var(--dur-fast);
+}
+
+.action-link:hover {
+  color: var(--c-text);
+}
+
+.action-link--accent {
+  color: var(--c-accent);
+}
+
+.action-link--accent:hover {
+  color: var(--c-accent-hover);
+}
+
+.article-head__flags {
+  display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 14px;
 }
 
-.hd-pill {
-  padding: 4px 12px;
-  border-radius: var(--r-full);
-  background: rgba(255, 255, 255, 0.18);
-  backdrop-filter: blur(6px);
-  font-size: 12px;
-  font-weight: 700;
+.article-head__title {
+  font-family: var(--font-serif);
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 500;
+  line-height: 1.24;
+  letter-spacing: -0.02em;
+  color: var(--c-text);
 }
 
-.hd-pill--pin {
-  background: rgba(200, 100, 40, 0.78);
-}
-
-.hd-pill--warn {
-  background: rgba(220, 38, 38, 0.75);
-}
-
-.post-hd__title {
-  font-size: clamp(26px, 3.8vw, 40px);
-  font-weight: 800;
-  line-height: 1.28;
-  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.24);
-}
-
-.post-hd__meta {
+.article-head__standfirst {
   margin-top: 16px;
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--c-text-2);
+}
+
+.article-head__meta {
+  margin-top: 18px;
   display: flex;
   align-items: center;
-  justify-content: center;
   flex-wrap: wrap;
-  gap: 8px 18px;
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.9);
+  gap: 6px 8px;
+  font-size: 12.5px;
+  color: var(--c-text-3);
+}
+
+.meta-sep {
+  opacity: 0.45;
+}
+
+.article-head__cover {
+  margin-top: 28px;
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  border: 1px solid var(--c-border-soft);
+  background: var(--c-bg-soft);
+}
+
+.article-head__cover img {
+  width: 100%;
+  max-height: 440px;
+  object-fit: cover;
+  cursor: zoom-in;
 }
 
 @media (max-width: 768px) {
-  .post-hd {
-    min-height: 270px;
-    padding-top: 72px;
-  }
-  .post-hd__inner {
-    padding: 18px 16px 14px;
-  }
-  .post-hd__meta {
-    font-size: 12px;
-    gap: 6px 12px;
+  .article-head {
+    padding: 28px 0 24px;
+    margin-bottom: 28px;
   }
 }
 </style>

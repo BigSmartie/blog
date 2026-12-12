@@ -1,10 +1,9 @@
 <template>
   <div class="callback-page">
-    <div class="callback-card k-card">
-      <span class="k-pill">OAuth 授权中</span>
-      <h2>正在完成登录</h2>
-      <p>正在与 Gitee 确认你的身份，马上返回岸边…</p>
-      <div class="spinner"></div>
+    <div class="callback-box">
+      <p class="page-eyebrow">OAUTH · AUTHENTICATION</p>
+      <h1>正在完成身份验证</h1>
+      <p>正在与 Gitee 确认账号信息，请稍候...</p>
     </div>
   </div>
 </template>
@@ -34,7 +33,7 @@ onMounted(async () => {
     const res = await request.post('/auth/gitee', { code })
     userStore.login(res.token, res.user)
     await loadNavTree(true)
-    proxy?.$toast?.add('登录成功，欢迎回来 🐚', 'success')
+    proxy?.$toast?.add('登录成功', 'success')
   } catch (error) {
     console.error(error)
     if (!error?.response) {
@@ -55,36 +54,21 @@ onMounted(async () => {
   background: var(--c-bg);
 }
 
-.callback-card {
-  width: min(420px, 92vw);
-  padding: 32px 28px;
+.callback-box {
+  max-width: 400px;
   text-align: center;
 }
 
-.callback-card h2 {
-  margin: 14px 0 8px;
-  font-size: 24px;
-  font-weight: 800;
+.callback-box h1 {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 500;
+  color: var(--c-text);
+  margin-bottom: 10px;
 }
 
-.callback-card p {
+.callback-box p {
   font-size: 14px;
   color: var(--c-text-2);
-}
-
-.spinner {
-  width: 42px;
-  height: 42px;
-  margin: 22px auto 0;
-  border-radius: 50%;
-  border: 3px solid var(--c-border);
-  border-top-color: var(--c-primary);
-  animation: cb-spin 0.85s linear infinite;
-}
-
-@keyframes cb-spin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 </style>

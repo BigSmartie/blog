@@ -1,164 +1,187 @@
 <template>
-  <div class="home-view">
-    <!-- Full-bleed 60svh Tide Hero above Two-Column Layout -->
-    <Teleport v-if="heroSlotEl" :to="heroSlotEl">
-      <TideHero />
-    </Teleport>
+  <div class="home-page">
+    <!-- Open Window Editorial Hero directly over the Live WebGL Liquid Ripples -->
+    <section class="lux-hero">
+      <div class="lux-hero__top mono-num">
+        <span class="lux-hero__kicker">BIGSMARTIE · JOURNAL</span>
 
-    <div ref="feedTopRef" class="main-panel">
-      <!-- Category Quick Filter Bar -->
-      <CategoryBar
-        v-if="topCategories.length"
-        :categories="topCategories"
-        :model-value="activeCategory"
-        @update:model-value="selectCategory"
-      />
+        <div class="lux-hero__badges">
+          <button
+            v-if="!isDailyAuto"
+            type="button"
+            class="lux-hero__auto"
+            title="恢复按天自动轮换的今日色卡"
+            @click="resetToDaily"
+          >
+            恢复今日色卡
+          </button>
 
-      <!-- Loading Skeleton -->
-      <div v-if="loading && !allPosts.length" class="home-empty">
-        <span>🌊</span>
-        <p>正在随潮水打捞文章...</p>
+          <button
+            type="button"
+            class="lux-hero__edition"
+            title="点击切换下一组流动色卡"
+            @click="nextPalette"
+          >
+            <span>{{ isDailyAuto ? '今日色卡' : '预览' }}</span>
+            <span class="lux-sep">·</span>
+            <span>{{ currentPalette.en.toUpperCase() }}</span>
+            <span class="lux-sep">·</span>
+            <span>{{ currentPalette.index }}/10</span>
+          </button>
+        </div>
       </div>
 
-      <template v-else>
-        <!-- Section 1: Pinned Posts (Shown on Page 1 of 'all', Koharu style) -->
-        <template v-if="showPinnedSection">
-          <div class="section-divider">
-            <span class="section-divider__ornament">✦</span>
-            <span>置顶文章</span>
-            <span class="section-divider__ornament">✦</span>
-          </div>
+      <div class="lux-hero__body">
+        <div class="lux-hero__copy">
+          <p class="lux-hero__eyebrow mono-num">{{ currentPalette.eyebrow }}</p>
+          <h1 class="lux-hero__title">记录灵感、文章与一点长期主义</h1>
+          <p class="lux-hero__caption">{{ currentPalette.caption }}</p>
+        </div>
 
-          <div class="post-feed">
+        <!-- Frosted Hairline Capsules + 10-Card Daily/Preview Swatch Strip -->
+        <div class="lux-hero__aside">
+          <dl class="lux-capsules mono-num">
+            <div class="lux-pill">
+              <span class="lux-pill__dot" :style="{ background: currentPalette.stops[0] }"></span>
+              <dt>POSTS</dt>
+              <dd>{{ String(stats.postCount).padStart(2, '0') }}</dd>
+            </div>
+            <div class="lux-pill">
+              <span class="lux-pill__dot" :style="{ background: currentPalette.stops[1] }"></span>
+              <dt>COLUMNS</dt>
+              <dd>{{ String(stats.categoryCount).padStart(2, '0') }}</dd>
+            </div>
+            <div class="lux-pill">
+              <span class="lux-pill__dot" :style="{ background: currentPalette.stops[2] }"></span>
+              <dt>WORDS</dt>
+              <dd>{{ formattedWords }}</dd>
+            </div>
+          </dl>
+
+          <div class="lux-swatches" role="group" aria-label="10 组静奢流光色卡（每日自动轮换）">
+            <button
+              v-for="p in palettes"
+              :key="p.id"
+              type="button"
+              class="lux-swatch"
+              :class="{
+                'is-active': palette === p.id,
+                'is-today': dailyPaletteId === p.id,
+              }"
+              :style="{
+                '--sw-bg': `linear-gradient(135deg, ${p.stops[0]} 0%, ${p.stops[2]} 62%, ${p.stops[3]} 100%)`,
+              }"
+              :title="`${p.index}/10 ${p.label} · ${p.en}${dailyPaletteId === p.id ? '（今日）' : ''}`"
+              :aria-label="`切换至 ${p.label} ${p.en}`"
+              @click="setPalette(p.id)"
+            ></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Translucent Vellum Two-Column Editorial Body -->
+    <div class="home-grid">
+      <section ref="feedTopRef" class="home-stream vellum-sheet">
+        <CategoryBar
+          v-if="topCategories.length"
+          :categories="topCategories"
+          :model-value="activeCategory"
+          @update:model-value="selectCategory"
+        />
+
+        <div v-if="loading && !allPosts.length" class="state-empty">
+          正在加载文章目录...
+        </div>
+
+        <template v-else>
+          <div v-if="showPinnedSection" class="pinned-group">
             <PostCard
               v-for="(post, idx) in pinnedPosts"
               :key="post.id"
-              v-reveal="idx * 70"
               :post="post"
-              :reverse="idx % 2 === 1"
+              :featured="idx === 0"
             />
           </div>
-        </template>
 
-        <!-- Section 2: Main Article Stream -->
-        <div class="section-divider">
-          <span class="section-divider__ornament">✦</span>
-          <span>{{ activeCategoryTitle }}</span>
-          <span class="section-divider__ornament">✦</span>
-        </div>
+          <div v-if="pagedPosts.length" class="entry-stream">
+            <PostCard
+              v-for="(post, idx) in pagedPosts"
+              :key="post.id"
+              :post="post"
+              :featured="currentPage === 1 && activeCategory === 'all' && !pinnedPosts.length && idx === 0"
+            />
+          </div>
 
-        <div v-if="pagedPosts.length" :key="`${activeCategory}-${currentPage}`" class="post-feed">
-          <PostCard
-            v-for="(post, idx) in pagedPosts"
-            :key="post.id"
-            v-reveal="idx * 65"
-            :post="post"
-            :reverse="idx % 2 === 1"
-            :is-latest="currentPage === 1 && activeCategory === 'all' && idx === 0 && !pinnedPosts.length"
+          <div v-else class="state-empty">
+            当前分类下暂无已发布文章。
+          </div>
+
+          <Pagination
+            :current-page="currentPage"
+            :total-pages="totalPages"
+            @update:current-page="handlePageChange"
           />
-        </div>
 
-        <div v-else class="home-empty">
-          <span>🐚</span>
-          <p>这片沙滩暂时还没有留下足迹～</p>
-        </div>
-
-        <Pagination
-          :current-page="currentPage"
-          :total-pages="totalPages"
-          @update:current-page="handlePageChange"
-        />
-
-        <!-- Section 3: Featured Categories Grid (blog.cosine.ren signature block!) -->
-        <template v-if="featuredCategories.length">
-          <div class="section-divider">
-            <span class="section-divider__ornament">✦</span>
-            <span>精选分类</span>
-            <span class="section-divider__ornament">✦</span>
-          </div>
-
-          <div class="featured-cats-grid">
-            <div
-              v-for="(cat, idx) in featuredCategories"
-              :key="cat.id"
-              v-reveal:zoom="idx * 70"
-              class="feat-cat-card"
-              :style="getCatBg(cat, idx)"
-            >
-              <div class="feat-cat-card__shade"></div>
-
-              <div class="feat-cat-card__top">
-                <span class="feat-cat-card__count">{{ cat.articleCount }} 篇文章</span>
-                <span v-if="cat.parentTitle" class="feat-cat-card__parent">{{ cat.parentTitle }}</span>
-              </div>
-
-              <router-link :to="`/n/${cat.slug}`" class="feat-cat-card__title">
-                <h3>{{ cat.title }}</h3>
-              </router-link>
-
-              <ul v-if="cat.recentPosts?.length" class="feat-cat-card__posts">
-                <li v-for="p in cat.recentPosts.slice(0, 2)" :key="p.id">
-                  <router-link :to="`/n/${p.slug}`">· {{ p.title }}</router-link>
-                </li>
-              </ul>
-
-              <router-link :to="`/n/${cat.slug}`" class="feat-cat-card__more">
-                more...
-              </router-link>
+          <section v-if="sampledPosts.length" class="random-section">
+            <div class="section-label">
+              <span class="section-label__title">ARCHIVE PICKS · 随机重读</span>
+              <button type="button" class="shuffle-link" @click="refreshRandom">换一批</button>
             </div>
-          </div>
-        </template>
 
-        <!-- Section 4: Random Posts 2-Column Numbered List (blog.cosine.ren signature block!) -->
-        <template v-if="sampledPosts.length">
-          <div class="section-divider">
-            <span class="section-divider__ornament">✦</span>
-            <span>随机漫游</span>
-            <button type="button" class="shuffle-btn" title="换一批" @click="refreshRandom">
-              ↻
-            </button>
-          </div>
-
-          <ol class="random-grid">
-            <li v-for="(item, idx) in sampledPosts" :key="item.id" class="random-item">
-              <span class="random-item__num">{{ String(idx + 1).padStart(2, '0') }}</span>
-              <div class="random-item__body">
-                <span class="random-item__cat">{{ item.category_title }}</span>
-                <router-link :to="`/n/${item.slug}`" class="random-item__title">
+            <ol class="random-list">
+              <li v-for="(item, idx) in sampledPosts" :key="item.id" class="random-row">
+                <span class="random-row__idx mono-num">{{ String(idx + 1).padStart(2, '0') }}</span>
+                <router-link :to="`/n/${item.slug}`" class="random-row__title">
                   {{ item.title }}
                 </router-link>
-              </div>
-            </li>
-          </ol>
+                <span class="random-row__cat">{{ item.category_title }}</span>
+              </li>
+            </ol>
+          </section>
         </template>
-      </template>
+      </section>
+
+      <div class="home-rail vellum-sheet">
+        <LeftSidebar />
+      </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { computed, inject, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import TideHero from '@/components/hero/TideHero.vue'
 import CategoryBar from '@/components/home/CategoryBar.vue'
 import PostCard from '@/components/home/PostCard.vue'
 import Pagination from '@/components/home/Pagination.vue'
+import LeftSidebar from '@/components/aside/LeftSidebar.vue'
 import { usePosts } from '@/composables/usePosts'
+import { useTheme } from '@/composables/useTheme'
 
 const PAGE_SIZE = 8
 
-const heroSlotEl = inject('heroSlotEl', ref(null))
 const route = useRoute()
 const router = useRouter()
 const feedTopRef = ref(null)
 
+const {
+  palette,
+  palettes,
+  currentPalette,
+  isDailyAuto,
+  dailyPaletteId,
+  setPalette,
+  resetToDaily,
+  nextPalette,
+} = useTheme()
 const {
   loading,
   allPosts,
   pinnedPosts,
   regularPosts,
   topCategories,
-  allCategories,
+  stats,
   loadNavTree,
   getSampledPosts,
 } = usePosts()
@@ -167,14 +190,13 @@ const activeCategory = ref(String(route.query.category || 'all'))
 const currentPage = ref(1)
 const sampledPosts = ref([])
 
-const showPinnedSection = computed(() => {
-  return activeCategory.value === 'all' && currentPage.value === 1 && pinnedPosts.value.length > 0
+const formattedWords = computed(() => {
+  const w = stats.value.totalWords || 0
+  return w >= 1000 ? `${(w / 1000).toFixed(1)}k` : String(w)
 })
 
-const activeCategoryTitle = computed(() => {
-  if (activeCategory.value === 'all') return '文章列表'
-  const found = allCategories.value.find((c) => c.slug === activeCategory.value)
-  return found ? `${found.title} · 专栏文章` : '文章列表'
+const showPinnedSection = computed(() => {
+  return activeCategory.value === 'all' && currentPage.value === 1 && pinnedPosts.value.length > 0
 })
 
 const filteredStream = computed(() => {
@@ -198,17 +220,6 @@ const pagedPosts = computed(() => {
   return filteredStream.value.slice(start, start + PAGE_SIZE)
 })
 
-const featuredCategories = computed(() => {
-  return allCategories.value.slice(0, 4)
-})
-
-function getCatBg(cat, idx) {
-  if (cat.cover) {
-    return { backgroundImage: `url(${cat.cover})`, backgroundSize: 'cover', backgroundPosition: 'center' }
-  }
-  return { background: `var(--grad-tide-${idx % 4})` }
-}
-
 function selectCategory(slug) {
   activeCategory.value = slug
   currentPage.value = 1
@@ -223,7 +234,7 @@ async function handlePageChange(page) {
 }
 
 function refreshRandom() {
-  sampledPosts.value = getSampledPosts(10)
+  sampledPosts.value = getSampledPosts(6)
 }
 
 watch(
@@ -245,190 +256,260 @@ watch(
 )
 
 onMounted(() => {
+  document.title = 'BigSmartie · 记录灵感、文章与一点长期主义'
   loadNavTree()
 })
 </script>
 
 <style scoped>
-.post-feed {
+/* Clear Architectural Window over the Live WebGL Liquid Silk Ripples */
+.lux-hero {
+  position: relative;
+  min-height: 288px;
+  padding: 28px 36px 32px;
+  margin-bottom: 24px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--c-border);
+  background: color-mix(in srgb, var(--p-1) 14%, transparent);
+  color: var(--c-text);
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  justify-content: space-between;
+  gap: 36px;
 }
 
-.home-empty {
-  padding: 56px 20px;
-  text-align: center;
-  color: var(--c-text-3);
+:global([data-theme='dark']) .lux-hero {
+  background: color-mix(in srgb, var(--p-4) 18%, transparent);
 }
-.home-empty span {
-  display: block;
-  font-size: 32px;
+
+.lux-hero__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--c-text-2);
+}
+
+.lux-hero__badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lux-hero__auto,
+.lux-hero__edition {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--c-border);
+  background: var(--c-sheet);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--c-text);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  transition: border-color var(--dur-fast), color var(--dur-fast);
+}
+
+.lux-hero__auto {
+  color: var(--c-accent);
+  border-color: var(--c-accent-border);
+}
+
+.lux-hero__edition:hover,
+.lux-hero__auto:hover {
+  border-color: var(--c-text-2);
+}
+
+.lux-sep {
+  opacity: 0.45;
+}
+
+.lux-hero__body {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.lux-hero__copy {
+  max-width: 560px;
+}
+
+.lux-hero__eyebrow {
+  font-size: 10.5px;
+  letter-spacing: 0.18em;
+  color: var(--c-text-2);
   margin-bottom: 10px;
 }
 
-/* Featured Categories 2-Column Grid */
-.featured-cats-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+.lux-hero__title {
+  font-family: var(--font-serif);
+  font-size: clamp(28px, 3.8vw, 40px);
+  font-weight: 500;
+  line-height: 1.24;
+  letter-spacing: -0.015em;
+  color: var(--c-text);
 }
 
-.feat-cat-card {
-  position: relative;
-  min-height: 158px;
-  padding: 16px 18px;
-  border-radius: var(--r-md);
-  overflow: hidden;
-  color: #fff;
+.lux-hero__caption {
+  margin-top: 10px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 15px;
+  color: var(--c-text-2);
+}
+
+/* Frosted Hairline Capsules + 10-Card Swatches */
+.lux-hero__aside {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  box-shadow: var(--shadow-card);
-  transition: transform var(--dur) var(--ease-out), box-shadow var(--dur);
-}
-
-.feat-cat-card:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-float);
-}
-
-.feat-cat-card__shade {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(155deg, rgba(16, 23, 36, 0.24) 0%, rgba(16, 23, 36, 0.62) 100%);
-  pointer-events: none;
-}
-
-.feat-cat-card__top,
-.feat-cat-card__title,
-.feat-cat-card__posts,
-.feat-cat-card__more {
-  position: relative;
-  z-index: 1;
-}
-
-.feat-cat-card__top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 11.5px;
-  font-weight: 700;
-}
-
-.feat-cat-card__count,
-.feat-cat-card__parent {
-  padding: 2px 9px;
-  border-radius: var(--r-full);
-  background: rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(4px);
-}
-
-.feat-cat-card__title h3 {
-  margin-top: 8px;
-  font-size: 20px;
-  font-weight: 800;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
-}
-
-.feat-cat-card__posts {
-  list-style: none;
-  margin-top: 8px;
-  font-size: 12.5px;
-  opacity: 0.9;
-  display: grid;
-  gap: 3px;
-}
-
-.feat-cat-card__posts a {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.feat-cat-card__posts a:hover {
-  text-decoration: underline;
-}
-
-.feat-cat-card__more {
-  align-self: flex-end;
-  margin-right: -18px;
-  margin-bottom: -16px;
-  padding: 4px 13px;
-  border-radius: var(--r-sm) 0 var(--r-md) 0;
-  background: rgba(255, 255, 255, 0.22);
-  font-size: 11.5px;
-  font-weight: 700;
-  backdrop-filter: blur(6px);
-}
-.feat-cat-card__more:hover {
-  background: var(--c-primary);
-}
-
-/* Random Posts 2-Column Numbered List */
-.shuffle-btn {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--c-bg-soft);
-  color: var(--c-primary);
-  font-size: 13px;
-  font-weight: 800;
-  transition: transform 0.35s var(--ease-spring);
-}
-.shuffle-btn:hover {
-  transform: rotate(180deg);
-}
-
-.random-grid {
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px 22px;
-}
-
-.random-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 9px 12px;
-  border-radius: var(--r-sm);
-  transition: background-color var(--dur-fast);
-}
-
-.random-item:hover {
-  background: var(--c-bg-soft);
-}
-
-.random-item__num {
-  font-family: var(--font-mono);
-  font-size: 15px;
-  font-weight: 800;
-  color: var(--c-text-3);
-  opacity: 0.65;
-  width: 24px;
+  align-items: flex-end;
+  gap: 14px;
   flex-shrink: 0;
 }
 
-.random-item:hover .random-item__num {
-  color: var(--c-primary);
-  opacity: 1;
-}
-
-.random-item__body {
-  min-width: 0;
+.lux-capsules {
   display: flex;
   flex-direction: column;
+  gap: 7px;
+  width: 178px;
 }
 
-.random-item__cat {
+.lux-pill {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 30px;
+  padding: 0 12px 0 8px;
+  border-radius: 999px;
+  background: var(--c-sheet);
+  border: 1px solid var(--c-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.lux-pill__dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid var(--c-border);
+  flex-shrink: 0;
+}
+
+.lux-pill dt {
+  color: var(--c-text-2);
+  font-size: 10px;
+}
+
+.lux-pill dd {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--c-text);
+}
+
+.lux-swatches {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: var(--c-sheet);
+  border: 1px solid var(--c-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.lux-swatch {
+  position: relative;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--sw-bg);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.lux-swatch:hover {
+  transform: scale(1.22);
+}
+
+.lux-swatch.is-active {
+  outline: 1.5px solid var(--c-text);
+  outline-offset: 2px;
+}
+
+/* Main Grid */
+.home-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 292px;
+  gap: 24px;
+  align-items: start;
+}
+
+.home-stream {
+  min-width: 0;
+}
+
+.home-rail {
+  position: sticky;
+  top: 84px;
+  padding: 26px 24px;
+}
+
+.state-empty {
+  padding: 56px 0;
+  text-align: center;
+  font-size: 14px;
   color: var(--c-text-3);
 }
 
-.random-item__title {
-  font-size: 13.8px;
-  font-weight: 600;
+/* Random Reading Ledger */
+.random-section {
+  margin-top: 44px;
+}
+
+.shuffle-link {
+  font-size: 12px;
+  color: var(--c-text-3);
+  transition: color var(--dur-fast);
+}
+
+.shuffle-link:hover {
+  color: var(--c-accent);
+}
+
+.random-list {
+  list-style: none;
+}
+
+.random-row {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--c-border-soft);
+}
+
+.random-row__idx {
+  font-size: 11.5px;
+  color: var(--c-text-3);
+  width: 22px;
+  flex-shrink: 0;
+}
+
+.random-row__title {
+  flex: 1;
+  min-width: 0;
+  font-size: 14.5px;
   color: var(--c-text);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -436,14 +517,55 @@ onMounted(() => {
   transition: color var(--dur-fast);
 }
 
-.random-item:hover .random-item__title {
-  color: var(--c-primary);
+.random-row__title:hover {
+  color: var(--c-accent);
 }
 
-@media (max-width: 720px) {
-  .featured-cats-grid,
-  .random-grid {
+.random-row__cat {
+  font-size: 12px;
+  color: var(--c-text-3);
+  flex-shrink: 0;
+}
+
+@media (max-width: 960px) {
+  .lux-hero {
+    padding: 24px 24px 26px;
+    min-height: 240px;
+  }
+
+  .lux-hero__body {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+  }
+
+  .lux-hero__aside {
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  .lux-capsules {
+    flex-direction: row;
+    flex-wrap: wrap;
+    width: auto;
+  }
+
+  .home-grid {
     grid-template-columns: 1fr;
+  }
+
+  .home-rail {
+    position: static;
+  }
+}
+
+@media (max-width: 560px) {
+  .lux-hero {
+    padding: 20px 18px 22px;
+  }
+
+  .random-row__cat {
+    display: none;
   }
 }
 </style>
