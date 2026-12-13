@@ -11,29 +11,19 @@
             <p class="page-eyebrow">ABOUT · COLOPHON</p>
             <router-link
               v-if="userStore.isGod"
-              :to="node ? '/admin/editor/about' : '/admin/editor/new'"
+              :to="node ? '/admin/editor/about' : '/admin/editor/new?preset=about'"
               class="action-edit"
             >
-              {{ node ? '编辑关于正文' : '新建 about 节点' }}
+              编辑关于页
             </router-link>
           </div>
           <h1 class="page-title">关于 <em>BigSmartie</em></h1>
-          <p class="page-subtitle">个人技术记录、阅读摘录与站点的长期建设笔记。</p>
+          <p class="page-subtitle">
+            {{ node?.summary?.trim() || '个人技术记录、阅读摘录与站点的长期建设笔记。' }}
+          </p>
         </header>
 
-        <AboutShowcase />
-
-        <div v-if="node?.content" class="about-extra-md">
-          <div class="section-label">
-            <span class="section-label__title">NOTES · 自述</span>
-          </div>
-          <div
-            ref="articleRef"
-            class="md-prose"
-            @click="handleMarkdownClick"
-            v-html="parsedContent"
-          ></div>
-        </div>
+        <AboutShowcase :node="node" />
 
         <section v-if="node?.is_commentable" class="detail-comments">
           <CommentSection

@@ -401,6 +401,29 @@ onMounted(async () => {
       '> Simplicity is prerequisite for reliability. —— Edsger W. Dijkstra',
       '> 慢下来并非停滞，而是让注意力回到真正值得被记住的细节上。 —— 案头摘录',
     ].join('\n')
+  } else if (route.query.preset === 'about') {
+    form.value.title = '关于 BigSmartie'
+    form.value.summary = '个人技术记录、阅读摘录与站点的长期建设笔记。'
+    form.value.slug = 'about'
+    form.value.is_commentable = true
+    showMetaDrawer.value = true
+    form.value.content = [
+      '## 简介',
+      '你好，我是 **BigSmartie**。一名关注后端工程架构与前端细节质感的全栈开发者。',
+      '',
+      '我倾向于把复杂系统拆解成克制而清晰的结构——正如这个博客底层的「万物皆节点」树状模型。这里记录我的工程实践、系统阅读笔记与一些长期思考。',
+      '',
+      '## 关注领域',
+      '- 后端架构 | Go、Gin、GORM、高并发服务设计与接口契约建模',
+      '- 前端界面 | Vue 3、Vite、排版系统与克制的阅读交互体验',
+      '- 数据与存储 | MySQL 索引优化、树状内容模型与缓存策略',
+      '- 工程与部署 | Linux 服务运维、自动化 CI/CD 流水线与可观测性',
+      '',
+      '## 站点演变',
+      '- 2026-01 | 确立「万物皆节点」单表内核 | 以单一树状 nodes 表统一管理文章、专栏与独立页面，实现前台即后台的轻量写作流。',
+      '- 2026-04 | 完善写作与阅读工作流 | 接入 Gitee OAuth、文档导入、图片上传、代码高亮与 KaTeX 数学公式渲染。',
+      '- 2026-12 | 重构为静奢流光与书房排版体系 | 引入十色按日轮换 WebGL 流动光幕、霞鹜文楷排版与个人门厅架构。',
+    ].join('\n')
   }
 
   window.addEventListener('keydown', handleKeydown)

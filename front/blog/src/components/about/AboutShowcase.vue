@@ -1,9 +1,14 @@
 <template>
   <div class="about-editorial">
-    <!-- Narrative Introduction -->
+    <!-- Narrative Introduction (Editable via `about` node) -->
     <section class="about-intro">
       <img src="/favicon.png" alt="BigSmartie" class="about-avatar" />
-      <div class="about-intro__body">
+      <div
+        v-if="parsed.introHtml"
+        class="about-intro__body about-intro__md"
+        v-html="parsed.introHtml"
+      ></div>
+      <div v-else class="about-intro__body">
         <p>
           你好，我是 <strong>BigSmartie</strong>。一名关注后端工程架构与前端细节质感的全栈开发者。
         </p>
@@ -40,14 +45,14 @@
       </dl>
     </section>
 
-    <!-- Focus Areas (Honest craft list, no fake skill percentages) -->
-    <section class="about-block">
+    <!-- Focus Areas (Editable via `## 关注领域`) -->
+    <section v-if="displayFocusAreas.length" class="about-block">
       <div class="section-label">
         <span class="section-label__title">CRAFT · 关注领域</span>
       </div>
 
       <dl class="craft-list">
-        <div v-for="area in focusAreas" :key="area.name" class="craft-row">
+        <div v-for="area in displayFocusAreas" :key="area.name" class="craft-row">
           <dt>{{ area.name }}</dt>
           <dd>{{ area.detail }}</dd>
         </div>
@@ -96,14 +101,14 @@
       </div>
     </section>
 
-    <!-- Site Evolution Notes -->
-    <section class="about-block">
+    <!-- Site Evolution Notes (Editable via `## 站点演变`) -->
+    <section v-if="displayMilestones.length" class="about-block">
       <div class="section-label">
         <span class="section-label__title">CHANGELOG · 站点演变</span>
       </div>
 
       <ol class="milestone-list">
-        <li v-for="item in milestones" :key="item.date" class="ms-row">
+        <li v-for="item in displayMilestones" :key="`${item.date}-${item.title}`" class="ms-row">
           <time class="ms-date mono-num">{{ item.date }}</time>
           <div class="ms-body">
             <strong>{{ item.title }}</strong>
@@ -112,12 +117,28 @@
         </li>
       </ol>
     </section>
+
+    <!-- Any Extra Custom Sections in `about` node -->
+    <section v-if="parsed.extraHtml" class="about-block">
+      <div class="section-label">
+        <span class="section-label__title">NOTES · 更多自述</span>
+      </div>
+      <div class="md-prose" v-html="parsed.extraHtml"></div>
+    </section>
   </div>
 </template>
 
 <script setup>
 import { computed, getCurrentInstance } from 'vue'
 import { usePosts } from '@/composables/usePosts'
+import { renderMarkdown } from '@/utils/markdown'
+
+const props = defineProps({
+  node: {
+    type: Object,
+    default: null,
+  },
+})
 
 const { proxy } = getCurrentInstance()
 const { stats } = usePosts()
@@ -145,7 +166,7 @@ async function copyText(val, label) {
   }
 }
 
-const focusAreas = [
+const DEFAULT_FOCUS_AREAS = [
   {
     name: '后端架构',
     detail: 'Go、Gin、GORM、高并发服务设计与接口契约建模',
@@ -164,7 +185,7 @@ const focusAreas = [
   },
 ]
 
-const milestones = [
+const DEFAULT_MILESTONES = [
   {
     date: '2026-01',
     title: '确立「万物皆节点」单表内核',
@@ -177,10 +198,98 @@ const milestones = [
   },
   {
     date: '2026-12',
-    title: '重构为极简编辑部视觉体系',
-    desc: '剥离冗余装饰与动效，转向低饱和矿物纸面色调、衬线排版与无干扰长文阅读体验。',
+    title: '重构为静奢流光与书房排版体系',
+    desc: '引入十色按日轮换 WebGL 流动光幕、霞鹜文楷排版与个人门厅架构。',
   },
 ]
+
+function parseAboutContent(md = '') {
+  const trimmed = md.trim()
+  if (!trimmed) {
+    return { introHtml: '', focusAreas: [], milestones: [], extraHtml: '' }
+  }
+
+  const lines = trimmed.split(/\r?\n/)
+  let section = 'intro'
+  const introLines = []
+  const extraLines = []
+  const focusAreas = []
+  const milestones = []
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim()
+    if (/^#{1,3}\s+/.test(line)) {
+      const heading = line.replace(/^#{1,3}\s+/, '').toLowerCase()
+      if (heading.includes('简介') || heading.includes('关于') || heading.includes('intro') || heading.includes('bio')) {
+        section = 'intro'
+        continue
+      }
+      if (heading.includes('关注') || heading.includes('领域') || heading.includes('技术') || heading.includes('craft')) {
+        section = 'craft'
+        continue
+      }
+      if (heading.includes('演变') || heading.includes('里程') || heading.includes('记录') || heading.includes('changelog')) {
+        section = 'changelog'
+        continue
+      }
+      section = 'extra'
+      extraLines.push(rawLine)
+      continue
+    }
+
+    if (section === 'intro') {
+      introLines.push(rawLine)
+    } else if (section === 'craft') {
+      if (/^[-*]\s+/.test(line)) {
+        const parts = line
+          .replace(/^[-*]\s+/, '')
+          .split('|')
+          .map((s) => s.trim())
+          .filter(Boolean)
+        if (parts.length >= 2) {
+          focusAreas.push({ name: parts[0], detail: parts.slice(1).join(' · ') })
+        }
+      }
+    } else if (section === 'changelog') {
+      if (/^[-*]\s+/.test(line)) {
+        const parts = line
+          .replace(/^[-*]\s+/, '')
+          .split('|')
+          .map((s) => s.trim())
+          .filter(Boolean)
+        if (parts.length >= 2) {
+          milestones.push({
+            date: parts[0],
+            title: parts[1],
+            desc: parts.slice(2).join(' · '),
+          })
+        }
+      }
+    } else {
+      extraLines.push(rawLine)
+    }
+  }
+
+  const introMd = introLines.join('\n').trim()
+  const extraMd = extraLines.join('\n').trim()
+
+  return {
+    introHtml: introMd ? renderMarkdown(introMd) : '',
+    focusAreas,
+    milestones,
+    extraHtml: extraMd ? renderMarkdown(extraMd) : '',
+  }
+}
+
+const parsed = computed(() => parseAboutContent(props.node?.content || ''))
+
+const displayFocusAreas = computed(() => {
+  return parsed.value.focusAreas.length ? parsed.value.focusAreas : DEFAULT_FOCUS_AREAS
+})
+
+const displayMilestones = computed(() => {
+  return parsed.value.milestones.length ? parsed.value.milestones : DEFAULT_MILESTONES
+})
 </script>
 
 <style scoped>
@@ -207,6 +316,8 @@ const milestones = [
 }
 
 .about-intro__body {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -215,9 +326,21 @@ const milestones = [
   color: var(--c-text-2);
 }
 
-.about-intro__body strong {
+.about-intro__body strong,
+.about-intro__md :deep(strong) {
   color: var(--c-text);
   font-weight: 600;
+}
+
+.about-intro__md :deep(p) {
+  margin: 0;
+}
+
+.about-intro__md :deep(a) {
+  color: var(--c-accent);
+  text-decoration: underline;
+  text-decoration-color: var(--c-accent-border);
+  text-underline-offset: 3px;
 }
 
 /* Ledger */
